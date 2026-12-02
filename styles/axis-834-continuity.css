@@ -71,3 +71,26 @@ body.axisContinuityRunActive #axisStrengthResume{display:none!important}
  padding:8px 11px;font-variant-numeric:tabular-nums}
 .axisTimedReview :is(input,select):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media(max-width:340px){.axisTimedReview{grid-template-columns:1fr}}
+
+/* Training Program: in-place disclosure, no new card, theme or timer owner. */
+.axisProgramPreview{border-top:1px solid var(--line2);min-width:0;padding-top:4px}
+.axisProgramPreview summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 0;cursor:pointer;color:var(--text);list-style:none}
+.axisProgramPreview summary::-webkit-details-marker{display:none}
+.axisProgramPreview summary::after{content:"";flex:none;width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-inline:6px 3px}
+.axisProgramPreview[open] summary::after{transform:rotate(225deg)}
+.axisProgramPreview summary span{min-width:0;flex:1;display:grid;gap:5px}
+.axisProgramPreview summary strong{font-size:17px;line-height:1.3;font-weight:650;overflow-wrap:anywhere}
+.axisProgramPreview summary small,.axisProgramPreview small{color:var(--muted);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.axisProgramPreview summary:focus-visible,.axisProgramField select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.axisProgramBody{display:grid;gap:16px;padding:6px 0 2px;min-width:0}
+.axisProgramNotice{border-inline-start:2px solid var(--line2);padding-inline-start:10px}
+.axisProgramFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.axisProgramField{display:grid;gap:6px;min-width:0;color:var(--muted);font-size:12px}
+.axisProgramField select{width:100%;min-width:0;min-height:46px;border:1px solid var(--line2);background:var(--s2);color:var(--text);border-radius:10px;font:inherit;font-size:16px;padding:8px;box-sizing:border-box}
+.axisProgramStages{display:grid;gap:15px;min-width:0}
+.axisProgramStage h4{margin:0 0 5px;color:var(--muted);font-size:13px;font-weight:650;line-height:1.45}
+.axisProgramRow{border-top:1px solid var(--line2);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:4px 12px;align-items:baseline}
+.axisProgramRowName{font-size:14px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+.axisProgramTarget{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums;text-align:end;overflow-wrap:anywhere}
+.axisProgramRow small{grid-column:1/-1}
+@media(max-width:340px){.axisProgramFields{grid-template-columns:1fr}.axisProgramRow{grid-template-columns:minmax(0,1fr)}.axisProgramTarget{text-align:start}}

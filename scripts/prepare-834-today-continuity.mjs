@@ -9,7 +9,8 @@ const subst=(a,b)=>{
 };
 const pure=read('lib/axis-continuity-run.mjs').replace(/^export /gm,'')+'\n'+
  read('lib/axis-live-timed.mjs').replace(/^export /gm,'');
-const runtime=read('runtime/axis-live-timed.js')+'\n'+read('runtime/axis-today-continuity.js');
+const program='const axisProgramModule=(()=>{\n'+read('lib/axis-training-program-candidate.mjs').replace(/^export /gm,'')+'\nreturn {POSTURE_CONDITIONING,initialTarget};})();\n';
+const runtime=program+read('runtime/axis-training-program-preview.js')+'\n'+read('runtime/axis-live-timed.js')+'\n'+read('runtime/axis-today-continuity.js');
 if(/^\s*(import|export)\s/m.test(pure)||/^\s*(import|export)\s/m.test(runtime))
  fail('Unexpected browser modules in canonical closure');
 // Hook after the fully-built 8.32 + strength P2 runtime.

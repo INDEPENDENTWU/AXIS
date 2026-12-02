@@ -124,12 +124,12 @@ function axisContinuityRenderToday(){
    (axisContinuityStarterExpanded?'<input id="axisContinuitySearch" type="search" placeholder="搜尋運動或器械" aria-label="搜尋運動或器械">':'')+
    '<div id="axisContinuityStarterList" class="axisContinuityStarters"></div>'+
    btn('more',axisContinuityStarterExpanded?'收起其他動作':'檢視更多動作','axisContinuityQuiet');
-  axisContinuityStarterDraw();return;
+  axisContinuityStarterDraw();axisProgramRenderPreview(host);return;
  }
  if(axisContinuityIsRestDay()){
   host.innerHTML=header+'<h2>'+axisContinuityText('rest')+'</h2>'+
    '<p>'+axisContinuityText('restHint')+'</p>'+btn('unrest',axisContinuityText('unrest'),'axisContinuityPrimary');
-  return;
+  axisProgramRenderPreview(host);return;
  }
  const age=source.sourceAt?Math.max(0,Date.now()-source.sourceAt):0;
  const returning=age>7*86400000;
@@ -141,6 +141,7 @@ function axisContinuityRenderToday(){
   '<div class="axisContinuityAlternates">'+btn('start-short',axisContinuityText('short'))+
   btn('rest',axisContinuityText('rest'))+'</div>'+
   '';
+ axisProgramRenderPreview(host);
 }
 function axisContinuityTagEvent(e){
  const p=axisContinuityRead();
