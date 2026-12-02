@@ -99,3 +99,9 @@ body.axisContinuityRunActive #axisStrengthResume{display:none!important}
 .axisProgramStart:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .axisProgramRunTarget{color:var(--muted);font-size:13px;line-height:1.55;padding:10px 0;border-bottom:1px solid var(--line2);overflow-wrap:anywhere}
 .axisProgramRunTarget strong{color:var(--text);font-weight:650}
+
+.axisProgramProgress{height:4px;background:var(--line2);border-radius:999px;overflow:hidden}
+.axisProgramProgress i{display:block;height:100%;background:var(--accent);border-radius:inherit}
+.axisProgramGuideCue{font-size:14px;color:var(--text);line-height:1.6;margin:8px 0 12px;overflow-wrap:anywhere}
+.axisProgramStart{white-space:normal;text-wrap:balance}
+.axisProgramStart.axisContinuityPrimary{min-height:52px}

@@ -50,7 +50,7 @@ function axisContinuityStarterDraw(query=''){
 function axisContinuityName(id){return axis831ExactFlowEq(id)?.name||id}
 function axisContinuityConfirmed(p){
  return p.facts.filter(f=>allEvents().some(e=>e.id===f.eventId&&e.equipmentId===f.objectId&&
-  e.playThis?.continuity?.runId===p.id));
+  e.playThis?.continuity?.runId===p.id&&e.playThis.continuity.stepIndex===f.index&&(p.mode!=='program'||axisProgramEvidence({...p,index:f.index},e))));
 }
 function axisContinuityText(k){
  const zh={
@@ -102,12 +102,12 @@ function axisContinuityRenderToday(){
   '" class="'+style+'">'+title+'</button>';
  const header='<div class="axisContinuityKicker">TODAY <span>·</span> PLAY THIS</div>';
  if(p){
-  const count=axisContinuityConfirmed(p).length,done=count+p.skipped.length;
+  const count=axisProgramConfirmedCount(p),done=count+p.skipped.length;
   const next=p.steps[p.index],running=p.stage==='running',between=p.stage==='between';
   const title=p.stage==='done'?axisContinuityText(p.sessionId?'done':'ended'):
    p.stage==='complete'?axisContinuityText('finish'):
-   axisContinuityName(next);
-  host.innerHTML=header+'<h2>'+esc(title)+'</h2>'+(p.mode==='program'?'<p class="axisProgramNotice">'+esc(axisProgramRunCopy().partial)+'</p>':'')+
+   axisProgramRunName(p);
+  host.innerHTML=header+'<h2>'+esc(title)+'</h2>'+(p.mode==='program'?'<p class="axisProgramNotice">'+esc(axisProgramSessionMessage(p))+'</p>':'')+
    '<p class="axisContinuityMeta">'+axisContinuityText(p.stage==='done'?'done':p.stage==='running'?'doing':p.stage==='between'?'between':'actual')+
    ' · '+count+' / '+p.steps.length+' '+axisContinuityText('actual')+'</p>'+
    '<div class="axisContinuityProgress"><i style="width:'+(100*done/p.steps.length)+'%"></i></div>'+
@@ -143,6 +143,19 @@ function axisContinuityRenderToday(){
   '';
  axisProgramRenderPreview(host);
 }
+function axisProgramStartNext(){
+ if(axisContinuityRead()||state.active||axisStrengthRead()||axisTimedRead()||axisPreplayRead()||axis832Conflict())return false;
+ try{
+  const next=axisProgramNextSlot().next;
+  if(!next)return false;
+  const template=axisProgramModule.POSTURE_CONDITIONING;
+  const recordable=axisProgramRecordable(template,next.sessionIndex,next.cycle,axis831ExactFlowEq,axisProgramModule.initialTarget);
+  const program=axisProgramGuidePlan(template,next.sessionIndex,next.cycle,recordable,axisProgramModule.initialTarget);
+  const run=axisContinuityCreateProgram({id:crypto.randomUUID(),program,now:Date.now()});
+  if(!axisContinuityWrite(run))return false;
+  return axisContinuityLaunch();
+ }catch(err){console.warn('[AXIS full program start]',err);return false}
+}
 function axisProgramStartRecordable(sessionIndex,cycle){
  if(axisContinuityRead()||state.active||axisStrengthRead()||axisTimedRead()||axisPreplayRead()||axis832Conflict())return false;
  try{
@@ -158,7 +171,7 @@ function axisContinuityTagEvent(e){
  e.playThis.continuity={runId:p.id,stepIndex:p.index};
  if(p.mode==='program'){
   const step=p.program.steps[p.index];
-  if(e.kind===step.kind)e.playThis.continuity.program={programId:p.program.programId,sessionId:p.program.sessionId,cycle:p.program.cycle,stepId:step.id,scope:'recordable-part'};
+  if(e.kind===step.kind)e.playThis.continuity.program={programId:p.program.programId,sessionId:p.program.sessionId,cycle:p.program.cycle,stepId:step.id,scope:p.program.scope||'recordable-part'};
  }
 }
 function axisContinuityAfterSaved(e){
@@ -174,6 +187,7 @@ function axisContinuityAfterSaved(e){
 function axisContinuityLaunch(){
  const p=axisContinuityRead();
  if(!p||p.stage!=='running')return false;
+ if(axisProgramIsFull(p)&&p.program.steps[p.index]?.kind==='guide')return axisProgramGuideOpen();
  const id=p.steps[p.index],eq=axis831ExactFlowEq(id);
  const strength=axisStrengthRead(),timed=axisTimedRead();
  if(strength){if(strength.objectId!==id){toast(axisContinuityText('conflict'));return false}return axisStrengthOpen()}
@@ -223,12 +237,12 @@ function axisContinuityRenderStage(){
  const p=axisContinuityRead();
  if(!p||p.stage==='running')return false;
  axisStrengthHost();
- const evidence=axisContinuityConfirmed(p),count=evidence.length,sets=evidence.reduce((n,f)=>n+f.sets,0);
+ const evidence=axisContinuityConfirmed(p),count=axisProgramConfirmedCount(p),sets=evidence.reduce((n,f)=>n+f.sets,0);
  const minutes=allEvents().filter(e=>e.playThis?.continuity?.runId===p.id&&e.kind==='cardio')
   .reduce((n,e)=>n+(Number(e.duration)||0),0);
  const next=p.steps[p.index];
  setText('#axisStrengthKicker','PLAY THIS · '+Math.min(p.index+1,p.steps.length)+' / '+p.steps.length);
- setText('#axisStrengthName',p.stage==='between'?axisContinuityName(next):
+ setText('#axisStrengthName',p.stage==='between'?axisProgramRunName(p):
   axisContinuityText('done'));
  setText('#axisStrengthPhase',p.stage==='between'?axisContinuityText('between'):
   axisContinuityText('actual')+' · '+count+' '+axisContinuityText('done'));
@@ -237,7 +251,7 @@ function axisContinuityRenderStage(){
  const old=$('#axisStrengthProgress');
  if(old)old.remove();
  const btn=(type,title,cls='')=>'<button type="button" data-continuity="'+type+'" class="'+cls+'">'+title+'</button>';
- let inner=(p.mode==='program'?'<p class="axisProgramNotice">'+esc(axisProgramRunCopy().partial)+'</p>':'')+'<div class="axisContinuityStageFacts">'+
+ let inner=(p.mode==='program'?'<p class="axisProgramNotice">'+esc(axisProgramSessionMessage(p))+'</p>':'')+'<div class="axisContinuityStageFacts">'+
   '<strong>'+count+' / '+p.steps.length+'</strong><span>'+axisContinuityText('actual')+'</span>'+
   '<small>'+sets+' 組'+(minutes?' · '+Math.round(minutes*10)/10+' 分鐘':'')+' · '+p.skipped.length+' '+axisContinuityText('missed')+'</small></div>';
  if(p.stage==='between')inner+=
@@ -245,7 +259,7 @@ function axisContinuityRenderStage(){
   btn('next',axisContinuityText('next'),'axisStrengthPrimary')+
   btn('stop',axisContinuityText('stop'),'axisStrengthQuiet');
  else if(p.stage==='complete')inner+=
-  (count===0?'<p>'+axisContinuityText('noSave')+'</p>':'')+
+  (evidence.length===0?'<p>'+axisContinuityText('noSave')+'</p>':'')+
   btn('finish',axisContinuityText('finish'),'axisStrengthPrimary');
  else inner+=btn('dismiss',axisContinuityText('dismissed'),'axisStrengthPrimary');
  $('#axisStrengthContent').innerHTML=inner;
@@ -306,13 +320,20 @@ function axisContinuityFinish(){
   const own=active&&facts.every(x=>active.events?.some(e=>e.id===x.eventId));
   if(own){
    const id=active.id;
+   if(axisProgramIsFull(p)){
+    try{active.program=axisProgramArchiveProof(p,active.events)}catch(e){console.warn('[AXIS program proof]',e);toast(axisContinuityText('failed'));return false}
+   }
    completeFinish();closeSheet('finishSheet');
    if(!state.sessions.some(s=>s.id===id&&facts.every(x=>s.events?.some(e=>e.id===x.eventId)))){
     toast(axisContinuityText('failed'));return false}
+   if(axisProgramIsFull(p)){
+    const archived=state.sessions.find(s=>s.id===id),stored=JSON.parse(localStorage.getItem('axis_v60_state')||'{}').sessions?.find(s=>s.id===id);
+    if(archived?.program?.runId!==p.id||stored?.program?.runId!==p.id){toast(axisContinuityText('failed'));return false}
+   }
    sessionId=id;
   }else{
    const existing=state.sessions.find(s=>facts.every(x=>s.events?.some(e=>e.id===x.eventId)));
-   if(!existing){toast(axisContinuityText('failed'));return false}
+   if(!existing||(axisProgramIsFull(p)&&existing.program?.runId!==p.id)){toast(axisContinuityText('failed'));return false}
    sessionId=existing.id;
   }
  }
@@ -328,6 +349,7 @@ function axisContinuityAction(action,button){
  if(action==='rest'){try{localStorage.setItem(AXIS_CONTINUITY_REST_DAY,axisContinuityDate())}catch{}axisContinuityRenderToday();return}
  if(action==='unrest'){try{localStorage.removeItem(AXIS_CONTINUITY_REST_DAY)}catch{}axisContinuityRenderToday();return}
  if(!p)return;
+ if(action.startsWith('guide-')){axisProgramGuideHandle(action.slice(6),button);return}
  if(action==='resume'){
   if(p.stage==='running')axisContinuityLaunch();
   else axisContinuityRenderStage();
@@ -335,6 +357,7 @@ function axisContinuityAction(action,button){
  }
  if(action==='skip'){
   if(p.stage!=='running'||axisStrengthRead()||axisTimedRead())return;
+  if(axisProgramIsFull(p)&&p.program.steps[p.index]?.kind==='guide'&&p.guide){axisProgramGuideHandle('skip');return}
   try{if(axisContinuityWrite(axisContinuitySkip(p)))axisContinuityRenderStage()}
   catch(e){console.warn('[AXIS continuity skip]',e)}return;
  }
@@ -347,6 +370,7 @@ function axisContinuityAction(action,button){
  if(action==='stop'){axisContinuityStop();return}
  if(action==='dismiss'&&p.stage==='done'){
   localStorage.removeItem(AXIS_CONTINUITY_KEY);
+  if(axisProgramIsFull(p)){axisProgramExpanded=true;axisProgramLastSlot=null}
   $('#axisStrengthSheet')?.classList.remove('show');
   axisContinuityRenderToday();render();return;
  }

@@ -1,7 +1,7 @@
 /* Training Program preview: a presentation inside the existing Today owner.
  * It never launches, persists or records exercise. No second timer or writer.
  */
-let axisProgramSessionIndex=0,axisProgramFirstCycle=true,axisProgramExpanded=false;
+let axisProgramSessionIndex=0,axisProgramFirstCycle=true,axisProgramExpanded=false,axisProgramLastSlot=null;
 const axisProgramCopy={
  'zh-Hant':{name:'體態與體能',title:'訓練計畫',meta:'5 次訓練 / 輪 · 4 輪 · 每次 90–120 分鐘',preview:'計畫預覽',pending:'完整連續執行尚未接入。此處可查看每次安排；不會建立訓練記錄。',session:'訓練',first:'第一輪適應',regular:'後續目標',stage:['熱身','體態矯正','輕量啟動','集中力量','有氧','放鬆'],sessions:['背部・厚度','核心・下半身','肩部','核心・穩定','背部・寬度'],set:'組',rep:'次',sec:'秒',min:'分鐘',rest:'休息',each:'每側',hand:'每手',body:'徒手',lowest:'器械最低阻力試做',trial:'試重',optional:'選做',easy:'輕鬆',moderate:'中等強度',hold:'每次維持',hint:'重量依動作品質及恢復調整，不必強制加重。'},
  'zh-Hans':{name:'体态与体能',title:'训练计划',meta:'5 次训练 / 轮 · 4 轮 · 每次 90–120 分钟',preview:'计划预览',pending:'完整连续执行尚未接入。此处可查看每次安排；不会建立训练记录。',session:'训练',first:'第一轮适应',regular:'后续目标',stage:['热身','体态矫正','轻量启动','集中力量','有氧','放松'],sessions:['背部・厚度','核心・下半身','肩部','核心・稳定','背部・宽度'],set:'组',rep:'次',sec:'秒',min:'分钟',rest:'休息',each:'每侧',hand:'每手',body:'徒手',lowest:'器械最低阻力试做',trial:'试重',optional:'选做',easy:'轻松',moderate:'中等强度',hold:'每次保持',hint:'重量依动作质量及恢复调整，不必强制加重。'},
@@ -37,12 +37,19 @@ function axisProgramTargets(step,copy){
 function axisProgramRenderPreview(host){
  if(!host||axisContinuityRead()||state.active||axisStrengthRead()||axisTimedRead()||axisPreplayRead()||axis832Conflict())return;
  const lang=axisProgramLocale(),c=axisProgramCopy[lang],program=axisProgramModule.POSTURE_CONDITIONING;
+ const progress=axisProgramNextSlot(),next=progress.next,guideCopy=axisProgramGuideCopy(),slotKey=next?String(next.slot):'done';
+ if(axisProgramLastSlot!==slotKey){axisProgramLastSlot=slotKey;if(next){axisProgramSessionIndex=next.sessionIndex;axisProgramFirstCycle=next.cycle===1}}
  const session=program.sessions[axisProgramSessionIndex];
  const stages=['warmup','posture','activation','strength','cardio','cooldown'];
  const copy=axisProgramRunCopy();
  let plan=null;
  try{plan=axisProgramRecordable(program,axisProgramSessionIndex,axisProgramFirstCycle?1:2,axis831ExactFlowEq,axisProgramModule.initialTarget)}catch{}
  const available=new Set(plan?.steps.map(s=>s.id)||[]);
+ const isNext=!!next&&axisProgramSessionIndex===next.sessionIndex&&axisProgramFirstCycle===(next.cycle===1);
+ const nextLabel=next?(axisProgramLocale()==='en'?'Cycle '+next.cycle+' / '+program.cycles:'循環 '+next.cycle+' / '+program.cycles)+' · '+c.sessions[next.sessionIndex]:guideCopy.done;
+ const progressLabel=guideCopy.progress+' '+progress.completed+' / '+progress.total;
+ const action=next?'<button type="button" class="axisProgramStart '+(isNext?'axisContinuityPrimary':'')+'" data-program-start="'+(isNext?'start':'next')+'">'+esc((isNext?guideCopy.startNext:guideCopy.viewNext)+' · '+nextLabel)+'</button>':'';
+
  const select='<label class="axisProgramField"><span>'+esc(c.session)+'</span><select data-program="session" aria-label="'+esc(c.session)+'">'+program.sessions.map((s,i)=>'<option value="'+i+'"'+(i===axisProgramSessionIndex?' selected':'')+'>'+String(i+1).padStart(2,'0')+' · '+esc(c.sessions[i])+'</option>').join('')+'</select></label>';
  const phase='<label class="axisProgramField"><span>'+esc(c.title)+'</span><select data-program="phase" aria-label="'+esc(c.title)+'"><option value="first"'+(axisProgramFirstCycle?' selected':'')+'>'+esc(c.first)+'</option><option value="regular"'+(!axisProgramFirstCycle?' selected':'')+'>'+esc(c.regular)+'</option></select></label>';
  const rows=stages.map((stage,index)=>{
@@ -50,14 +57,16 @@ function axisProgramRenderPreview(host){
   if(!steps.length)return '';
   return '<section class="axisProgramStage"><h4>'+esc(c.stage[index])+'</h4>'+steps.map(step=>{
    const t=axisProgramTargets(step,c);
-   return '<div class="axisProgramRow"><div class="axisProgramRowName">'+esc(axisProgramName(step,lang))+'</div><div class="axisProgramTarget">'+esc(t.main)+'</div>'+'<small>'+esc([t.detail,available.has(step.id)?copy.recordable:copy.manual].filter(Boolean).join(' · '))+'</small>'+'</div>';
+   return '<div class="axisProgramRow"><div class="axisProgramRowName">'+esc(axisProgramName(step,lang))+'</div><div class="axisProgramTarget">'+esc(t.main)+'</div>'+'<small>'+esc([t.detail,available.has(step.id)?guideCopy.record:guideCopy.guide].filter(Boolean).join(' · '))+'</small>'+'</div>';
   }).join('')+'</section>';
  }).join('');
- host.insertAdjacentHTML('beforeend','<details class="axisProgramPreview" id="axisProgramPreview"'+(axisProgramExpanded?' open':'')+'><summary><span><small>'+esc(c.title)+'</small><strong>'+esc(c.name)+'</strong><small>'+esc(c.meta)+'</small></span></summary><div class="axisProgramBody"><p class="axisProgramNotice">'+esc(copy.notice)+'</p><div class="axisProgramFields">'+select+phase+'</div>'+(plan?'<button type="button" class="axisProgramStart" data-program-start>'+esc(copy.start)+' · '+plan.steps.length+' / '+session.steps.length+'</button>':'')+'<div class="axisProgramStages">'+rows+'</div><p>'+esc(c.hint)+'</p></div></details>');
+ host.insertAdjacentHTML('beforeend','<details class="axisProgramPreview" id="axisProgramPreview"'+(axisProgramExpanded?' open':'')+'><summary><span><small>'+esc(c.title)+'</small><strong>'+esc(c.name)+'</strong><small>'+esc(progressLabel+' · '+nextLabel)+'</small></span></summary><div class="axisProgramBody"><p class="axisProgramNotice">'+esc(guideCopy.notice)+'</p><p>'+esc(c.meta)+'</p><div class="axisProgramProgress" role="progressbar" aria-valuemin="0" aria-valuemax="'+progress.total+'" aria-valuenow="'+progress.completed+'" aria-label="'+esc(guideCopy.progress)+'"><i style="width:'+Math.round(progress.completed/progress.total*100)+'%"></i></div><div class="axisProgramFields">'+select+phase+'</div>'+action+'<div class="axisProgramStages">'+rows+'</div><p>'+esc(c.hint)+'</p></div></details>');
  const details=host.querySelector('#axisProgramPreview');
  details.querySelector('[data-program-start]')?.addEventListener('click',e=>{
-  e.currentTarget.disabled=true;
-  if(!axisProgramStartRecordable(axisProgramSessionIndex,axisProgramFirstCycle?1:2)){
+  const button=e.currentTarget;
+  if(button.dataset.programStart==='next'&&next){axisProgramSessionIndex=next.sessionIndex;axisProgramFirstCycle=next.cycle===1;axisProgramExpanded=true;details.remove();axisProgramRenderPreview(host);host.querySelector('[data-program-start]')?.focus({preventScroll:true});return}
+  button.disabled=true;
+  if(!axisProgramStartNext()){
    toast(copy.failed);if(e.currentTarget.isConnected)e.currentTarget.disabled=false;
   }
  });

@@ -166,6 +166,7 @@ function axisStrengthOpen(){
  return true;
 }
 function axisLiveStrengthStart(id,plannedTarget=null){
+ const run=axisContinuityRead();if(run&&run.stage!=='done'&&(run.stage!=='running'||run.steps[run.index]!==id))return false;
  if(axis832Pending||axisStrengthSaving)return false;
  axis832Pending=true;
  try{

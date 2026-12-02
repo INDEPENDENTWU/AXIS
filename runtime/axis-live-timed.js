@@ -48,7 +48,8 @@ function axisTimedHost(){
  }
  if(!axisTimedTick)axisTimedTick=setInterval(()=>{
   const p=axisTimedRead(),shown=$('#axisStrengthSheet')?.classList.contains('show');
-  if(p?.phase!=='running'||!shown)return;
+  if(!p){if(shown)axisProgramGuideTick();return}
+  if(p.phase!=='running'||!shown)return;
   const counter=$('#axisStrengthClockValue');
   if(counter)counter.textContent=axisTimedFormat(axisTimedElapsed(p,Date.now()));
  },1000);
@@ -98,6 +99,7 @@ function axisTimedOpen(){
  return true;
 }
 function axisTimedStart(id){
+ const run=axisContinuityRead();if(run&&run.stage!=='done'&&(run.stage!=='running'||run.steps[run.index]!==id))return false;
  if(axisTimedSaving)return false;
  const current=axisTimedRead();
  if(current){axisTimedOpen();if(current.objectId!==id)toast(axisTimedCopy('conflict'));return current.objectId===id}

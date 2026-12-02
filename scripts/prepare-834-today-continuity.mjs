@@ -7,18 +7,19 @@ const subst=(a,b)=>{
  if(app.split(a).length!==2)fail('exact code owner drift '+a.slice(0,100));
  app=app.replace(a,b);
 };
-const pure=read('lib/axis-program-execution.mjs').replace(/^export /gm,'')+'\n'+
- read('lib/axis-continuity-run.mjs').replace(/^import \{axisProgramValidateIntent,axisProgramEvidence\} from '.\/axis-program-execution\.mjs';\n/m,'').replace(/^export /gm,'')+'\n'+
+const pure=read('lib/axis-program-guide.mjs').replace(/^export /gm,'')+'\n'+
+ read('lib/axis-program-execution.mjs').replace(/^import \{GUIDE_SCOPE,axisGuideValidateStep\} from '.\/axis-program-guide\.mjs';\n/m,'').replace(/^export /gm,'')+'\n'+
+ read('lib/axis-continuity-run.mjs').replace(/^import \{axisProgramValidateIntent,axisProgramEvidence\} from '.\/axis-program-execution\.mjs';\n/m,'').replace(/^import \{GUIDE_SCOPE,axisGuideCreate,axisGuideValidate,axisGuideAction,axisGuideConfirm,axisGuideValidateResult\} from '.\/axis-program-guide\.mjs';\n/m,'').replace(/^export /gm,'')+'\n'+
  read('lib/axis-live-timed.mjs').replace(/^export /gm,'');
-const program='const axisProgramModule=(()=>{\n'+read('lib/axis-training-program-candidate.mjs').replace(/^export /gm,'')+'\nreturn {POSTURE_CONDITIONING,initialTarget};})();\n';
-const runtime=program+read('runtime/axis-training-program-preview.js')+'\n'+read('runtime/axis-live-timed.js')+'\n'+read('runtime/axis-today-continuity.js');
+const program='const axisProgramModule=(()=>{\n'+read('lib/axis-training-program-candidate.mjs').replace(/^export /gm,'')+'\nreturn {POSTURE_CONDITIONING,initialTarget,nextProgramSession};})();\n';
+const runtime=program+read('runtime/axis-training-program-preview.js')+'\n'+read('runtime/axis-program-guide.js')+'\n'+read('runtime/axis-live-timed.js')+'\n'+read('runtime/axis-today-continuity.js');
 if(/^\s*(import|export)\s/m.test(pure)||/^\s*(import|export)\s/m.test(runtime))
  fail('Unexpected browser modules in canonical closure');
 // Hook after the fully-built 8.32 + strength P2 runtime.
 const owner='function axis832StartFlow(id){';
-subst(owner,'\n/* AXIS Today → Run → Continue */\n'+pure+'\n'+runtime+'\n'+owner);
+subst(owner,'\n/* AXIS Today → Run → Continue */\n'+pure+'\n'+runtime+'\n'+owner+"if(axisContinuityRead()&&axisContinuityRead().stage!=='done'){toast(axisContinuityText('conflict'));return false;}");
 subst("if(!p){$('#axisStrengthSheet')?.classList.remove('show');return}",
- "if(!p){if(axisTimedRender())return;if(axisContinuityRenderStage())return;$('#axisStrengthSheet')?.classList.remove('show');return}");
+ "if(!p){if(axisTimedRender())return;if(axisProgramGuideRender())return;if(axisContinuityRenderStage())return;$('#axisStrengthSheet')?.classList.remove('show');return}");
 subst("$('#axisStrengthContent').innerHTML=markup;\n const setButton=",
  "$('#axisStrengthContent').innerHTML=markup;\n axisContinuityDecorateStrength(p);\n axisContinuityOfferStop(p);\n const setButton=");
 subst("  // Do NOT use old saveScan or introduce another Encounter writer.\n  const committed=axis821CommitEncounter(e,eq);",
