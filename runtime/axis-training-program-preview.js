@@ -39,6 +39,10 @@ function axisProgramRenderPreview(host){
  const lang=axisProgramLocale(),c=axisProgramCopy[lang],program=axisProgramModule.POSTURE_CONDITIONING;
  const session=program.sessions[axisProgramSessionIndex];
  const stages=['warmup','posture','activation','strength','cardio','cooldown'];
+ const copy=axisProgramRunCopy();
+ let plan=null;
+ try{plan=axisProgramRecordable(program,axisProgramSessionIndex,axisProgramFirstCycle?1:2,axis831ExactFlowEq,axisProgramModule.initialTarget)}catch{}
+ const available=new Set(plan?.steps.map(s=>s.id)||[]);
  const select='<label class="axisProgramField"><span>'+esc(c.session)+'</span><select data-program="session" aria-label="'+esc(c.session)+'">'+program.sessions.map((s,i)=>'<option value="'+i+'"'+(i===axisProgramSessionIndex?' selected':'')+'>'+String(i+1).padStart(2,'0')+' · '+esc(c.sessions[i])+'</option>').join('')+'</select></label>';
  const phase='<label class="axisProgramField"><span>'+esc(c.title)+'</span><select data-program="phase" aria-label="'+esc(c.title)+'"><option value="first"'+(axisProgramFirstCycle?' selected':'')+'>'+esc(c.first)+'</option><option value="regular"'+(!axisProgramFirstCycle?' selected':'')+'>'+esc(c.regular)+'</option></select></label>';
  const rows=stages.map((stage,index)=>{
@@ -46,11 +50,17 @@ function axisProgramRenderPreview(host){
   if(!steps.length)return '';
   return '<section class="axisProgramStage"><h4>'+esc(c.stage[index])+'</h4>'+steps.map(step=>{
    const t=axisProgramTargets(step,c);
-   return '<div class="axisProgramRow"><div class="axisProgramRowName">'+esc(axisProgramName(step,lang))+'</div><div class="axisProgramTarget">'+esc(t.main)+'</div>'+(t.detail?'<small>'+esc(t.detail)+'</small>':'')+'</div>';
+   return '<div class="axisProgramRow"><div class="axisProgramRowName">'+esc(axisProgramName(step,lang))+'</div><div class="axisProgramTarget">'+esc(t.main)+'</div>'+'<small>'+esc([t.detail,available.has(step.id)?copy.recordable:copy.manual].filter(Boolean).join(' · '))+'</small>'+'</div>';
   }).join('')+'</section>';
  }).join('');
- host.insertAdjacentHTML('beforeend','<details class="axisProgramPreview" id="axisProgramPreview"'+(axisProgramExpanded?' open':'')+'><summary><span><small>'+esc(c.title)+'</small><strong>'+esc(c.name)+'</strong><small>'+esc(c.meta)+'</small></span></summary><div class="axisProgramBody"><p class="axisProgramNotice">'+esc(c.pending)+'</p><div class="axisProgramFields">'+select+phase+'</div><div class="axisProgramStages">'+rows+'</div><p>'+esc(c.hint)+'</p></div></details>');
+ host.insertAdjacentHTML('beforeend','<details class="axisProgramPreview" id="axisProgramPreview"'+(axisProgramExpanded?' open':'')+'><summary><span><small>'+esc(c.title)+'</small><strong>'+esc(c.name)+'</strong><small>'+esc(c.meta)+'</small></span></summary><div class="axisProgramBody"><p class="axisProgramNotice">'+esc(copy.notice)+'</p><div class="axisProgramFields">'+select+phase+'</div>'+(plan?'<button type="button" class="axisProgramStart" data-program-start>'+esc(copy.start)+' · '+plan.steps.length+' / '+session.steps.length+'</button>':'')+'<div class="axisProgramStages">'+rows+'</div><p>'+esc(c.hint)+'</p></div></details>');
  const details=host.querySelector('#axisProgramPreview');
+ details.querySelector('[data-program-start]')?.addEventListener('click',e=>{
+  e.currentTarget.disabled=true;
+  if(!axisProgramStartRecordable(axisProgramSessionIndex,axisProgramFirstCycle?1:2)){
+   toast(copy.failed);if(e.currentTarget.isConnected)e.currentTarget.disabled=false;
+  }
+ });
  details.addEventListener('toggle',()=>{if(details.isConnected)axisProgramExpanded=details.open});
  details.addEventListener('change',e=>{
   const key=e.target?.dataset?.program;
@@ -64,4 +74,19 @@ function axisProgramRenderPreview(host){
   axisProgramRenderPreview(host);
   host.querySelector('[data-program="'+key+'"]')?.focus({preventScroll:true});
  });
+}
+
+function axisProgramRunCopy(){
+ const lang=axisProgramLocale();
+ return lang==='en'?{partial:'Recordable portion only · not a completed program cycle',start:'Start recordable portion',notice:'Recordable items use existing timers and records. Remaining items are manual for now and do not count as completed.',failed:'Unable to start. Resume from Today if the run was retained.',recordable:'Recordable',manual:'Manual only',target:'Planned target'}:
+ lang==='zh-Hant'?{partial:'可記錄部分 · 不計為完整計畫循環',start:'開始可記錄部分',notice:'可記錄項目使用現有計時與記錄；其餘動作目前需自行完成，不會計為已完成。',failed:'未能啟動；若安排已保留，請從 Today 繼續。',recordable:'可記錄',manual:'暫需自行完成',target:'本項目標'}:
+ {partial:'可记录部分 · 不计为完整计划循环',start:'开始可记录部分',notice:'可记录项目使用现有计时与记录；其余动作目前需自行完成，不会计为已完成。',failed:'未能启动；若安排已保留，请从 Today 继续。',recordable:'可记录',manual:'暂需自行完成',target:'本项目标'};
+}
+function axisProgramDecorateRun(run){
+ const body=$('#axisStrengthContent'),step=run.program.steps[run.index],c=axisProgramCopy[axisProgramLocale()],copy=axisProgramRunCopy();
+ if(!body||!step||body.querySelector('.axisProgramRunTarget'))return;
+ const t=step.target;
+ const main=step.kind==='strength'?t.sets+' '+c.set+' × '+axisProgramRange(t.reps)+' '+c.rep+' · '+c.rest+' '+t.restSeconds+' '+c.sec:t.minutes+' '+c.min+' · '+(t.effort==='moderate'?c.moderate:c.easy);
+ const load=step.kind==='strength'?(t.trialKg===null?c.lowest:t.trialKg[1]===0?c.body:c.trial+' '+axisProgramRange(t.trialKg)+' kg'+(t.loadBasis==='per-hand'?' / '+c.hand:'')):'';
+ body.insertAdjacentHTML('afterbegin','<p class="axisProgramRunTarget"><strong>'+esc(copy.target)+'</strong> '+esc(main)+(load?' · '+esc(load):'')+'</p>');
 }

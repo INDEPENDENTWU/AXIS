@@ -7,7 +7,8 @@ const subst=(a,b)=>{
  if(app.split(a).length!==2)fail('exact code owner drift '+a.slice(0,100));
  app=app.replace(a,b);
 };
-const pure=read('lib/axis-continuity-run.mjs').replace(/^export /gm,'')+'\n'+
+const pure=read('lib/axis-program-execution.mjs').replace(/^export /gm,'')+'\n'+
+ read('lib/axis-continuity-run.mjs').replace(/^import \{axisProgramValidateIntent,axisProgramEvidence\} from '.\/axis-program-execution\.mjs';\n/m,'').replace(/^export /gm,'')+'\n'+
  read('lib/axis-live-timed.mjs').replace(/^export /gm,'');
 const program='const axisProgramModule=(()=>{\n'+read('lib/axis-training-program-candidate.mjs').replace(/^export /gm,'')+'\nreturn {POSTURE_CONDITIONING,initialTarget};})();\n';
 const runtime=program+read('runtime/axis-training-program-preview.js')+'\n'+read('runtime/axis-live-timed.js')+'\n'+read('runtime/axis-today-continuity.js');

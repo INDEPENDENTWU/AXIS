@@ -143,7 +143,7 @@ function axisStrengthRender(){
    (!n?'<div class="axisStrengthPlan"><label>'+axisStrengthLabel('goal')+
     '<input type="number" id="axisStrengthTarget" min="1" max="20" step="1" value="'+p.targetSets+'"></label>'+
     '<label>'+axisStrengthLabel('restTime')+
-    '<select id="axisStrengthRestSelect">'+[0,60,90,120,180].map(v=>'<option value="'+v+'" '+(v===p.restSeconds?'selected':'')+'>'+v+' '+axisStrengthLabel('seconds')+'</option>').join('')+'</select></label></div>':'')+
+    '<select id="axisStrengthRestSelect">'+[...new Set([0,20,30,45,60,90,120,180,p.restSeconds])].sort((a,b)=>a-b).map(v=>'<option value="'+v+'" '+(v===p.restSeconds?'selected':'')+'>'+v+' '+axisStrengthLabel('seconds')+'</option>').join('')+'</select></label></div>':'')+
    '<div class="axisStrengthMetrics"><label>'+axisStrengthLabel('actualW')+
    '<input id="axisStrengthActualWeight" type="number" inputmode="decimal" min="0" max="1000" step=".5" placeholder="kg" value="'+w+'"></label>'+
    '<label>'+axisStrengthLabel('actualR')+
@@ -165,7 +165,7 @@ function axisStrengthOpen(){
  $('#axisStrengthSheet [data-strength="hide"]')?.focus({preventScroll:true});
  return true;
 }
-function axisLiveStrengthStart(id){
+function axisLiveStrengthStart(id,plannedTarget=null){
  if(axis832Pending||axisStrengthSaving)return false;
  axis832Pending=true;
  try{
@@ -178,7 +178,7 @@ function axisLiveStrengthStart(id){
   if(!spec?.steps?.length||spec.steps[0].objectRef!==id)return false;
   const last=lastEvent(id);
   const sets=Number.isInteger(last?.sets)&&last.sets>=1&&last.sets<=20?last.sets:3;
-  const p=axisStrengthCreate({attemptId:crypto.randomUUID(),objectId:id,at:Date.now(),targetSets:sets,restSeconds:90});
+  const p=axisStrengthCreate({attemptId:crypto.randomUUID(),objectId:id,at:Date.now(),targetSets:plannedTarget?.sets??sets,restSeconds:plannedTarget?.restSeconds??90});
   if(!axisStrengthWrite(p)){toast(axisStrengthLabel('failure'));return false}
   selectEq(id,true);
   closeSheet('eqSheet');$('#quickRecordSheet')?.classList.remove('show');

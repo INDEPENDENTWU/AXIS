@@ -107,7 +107,7 @@ function axisContinuityRenderToday(){
   const title=p.stage==='done'?axisContinuityText(p.sessionId?'done':'ended'):
    p.stage==='complete'?axisContinuityText('finish'):
    axisContinuityName(next);
-  host.innerHTML=header+'<h2>'+esc(title)+'</h2>'+
+  host.innerHTML=header+'<h2>'+esc(title)+'</h2>'+(p.mode==='program'?'<p class="axisProgramNotice">'+esc(axisProgramRunCopy().partial)+'</p>':'')+
    '<p class="axisContinuityMeta">'+axisContinuityText(p.stage==='done'?'done':p.stage==='running'?'doing':p.stage==='between'?'between':'actual')+
    ' · '+count+' / '+p.steps.length+' '+axisContinuityText('actual')+'</p>'+
    '<div class="axisContinuityProgress"><i style="width:'+(100*done/p.steps.length)+'%"></i></div>'+
@@ -143,10 +143,23 @@ function axisContinuityRenderToday(){
   '';
  axisProgramRenderPreview(host);
 }
+function axisProgramStartRecordable(sessionIndex,cycle){
+ if(axisContinuityRead()||state.active||axisStrengthRead()||axisTimedRead()||axisPreplayRead()||axis832Conflict())return false;
+ try{
+  const program=axisProgramRecordable(axisProgramModule.POSTURE_CONDITIONING,sessionIndex,cycle,axis831ExactFlowEq,axisProgramModule.initialTarget);
+  const run=axisContinuityCreateProgram({id:crypto.randomUUID(),program,now:Date.now()});
+  if(!axisContinuityWrite(run))return false;
+  return axisContinuityLaunch();
+ }catch(err){console.warn('[AXIS program launch]',err);return false}
+}
 function axisContinuityTagEvent(e){
  const p=axisContinuityRead();
  if(!p||p.stage!=='running'||p.steps[p.index]!==e.equipmentId)return;
  e.playThis.continuity={runId:p.id,stepIndex:p.index};
+ if(p.mode==='program'){
+  const step=p.program.steps[p.index];
+  if(e.kind===step.kind)e.playThis.continuity.program={programId:p.program.programId,sessionId:p.program.sessionId,cycle:p.program.cycle,stepId:step.id,scope:'recordable-part'};
+ }
 }
 function axisContinuityAfterSaved(e){
  const p=axisContinuityRead();
@@ -167,7 +180,9 @@ function axisContinuityLaunch(){
  if(timed){if(timed.objectId!==id){toast(axisContinuityText('conflict'));return false}return axisTimedOpen()}
  if(!eq||!['strength','cardio'].includes(eq.type)){
   toast(axisContinuityText('unavailable'));axisContinuityRenderToday();return false}
- const ok=eq.type==='cardio'?axisTimedStart(id):axisLiveStrengthStart(id);
+ const programStep=p.mode==='program'?p.program.steps[p.index]:null;
+ if(programStep&&eq.type!==programStep.kind){toast(axisContinuityText('unavailable'));return false}
+ const ok=eq.type==='cardio'?axisTimedStart(id):axisLiveStrengthStart(id,programStep?.target);
  if(!ok){toast(axisContinuityText('failed'));axisContinuityRenderToday();return false}
  if(eq.type==='strength'&&p.mode==='short'){
   const draft=axisStrengthRead();
@@ -222,7 +237,7 @@ function axisContinuityRenderStage(){
  const old=$('#axisStrengthProgress');
  if(old)old.remove();
  const btn=(type,title,cls='')=>'<button type="button" data-continuity="'+type+'" class="'+cls+'">'+title+'</button>';
- let inner='<div class="axisContinuityStageFacts">'+
+ let inner=(p.mode==='program'?'<p class="axisProgramNotice">'+esc(axisProgramRunCopy().partial)+'</p>':'')+'<div class="axisContinuityStageFacts">'+
   '<strong>'+count+' / '+p.steps.length+'</strong><span>'+axisContinuityText('actual')+'</span>'+
   '<small>'+sets+' 組'+(minutes?' · '+Math.round(minutes*10)/10+' 分鐘':'')+' · '+p.skipped.length+' '+axisContinuityText('missed')+'</small></div>';
  if(p.stage==='between')inner+=
@@ -242,11 +257,14 @@ function axisContinuityDecorateStrength(p){
  const run=axisContinuityRead();
  if(!run||run.stage!=='running'||run.steps[run.index]!==p.objectId)return;
  setText('#axisStrengthKicker','PLAY THIS · '+(run.index+1)+' / '+run.steps.length);
+ if(run.mode==='program')axisProgramDecorateRun(run);
 }
 function axisContinuityDecorateTimed(p){
  const run=axisContinuityRead();
- if(run?.stage==='running'&&run.steps[run.index]===p.objectId)
+ if(run?.stage==='running'&&run.steps[run.index]===p.objectId){
   setText('#axisStrengthKicker','PLAY THIS · '+(run.index+1)+' / '+run.steps.length);
+  if(run.mode==='program')axisProgramDecorateRun(run);
+ }
 }
 function axisContinuityOfferStop(draft){
  const p=axisContinuityRead();
