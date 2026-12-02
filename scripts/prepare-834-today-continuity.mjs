@@ -10,9 +10,10 @@ const subst=(a,b)=>{
 const pure=read('lib/axis-program-guide.mjs').replace(/^export /gm,'')+'\n'+
  read('lib/axis-program-execution.mjs').replace(/^import \{GUIDE_SCOPE,axisGuideValidateStep\} from '.\/axis-program-guide\.mjs';\n/m,'').replace(/^export /gm,'')+'\n'+
  read('lib/axis-continuity-run.mjs').replace(/^import \{axisProgramValidateIntent,axisProgramEvidence\} from '.\/axis-program-execution\.mjs';\n/m,'').replace(/^import \{GUIDE_SCOPE,axisGuideCreate,axisGuideValidate,axisGuideAction,axisGuideConfirm,axisGuideValidateResult\} from '.\/axis-program-guide\.mjs';\n/m,'').replace(/^export /gm,'')+'\n'+
- read('lib/axis-live-timed.mjs').replace(/^export /gm,'');
+ read('lib/axis-live-timed.mjs').replace(/^export /gm,'')+'\n'+
+ read('lib/axis-program-history.mjs').replace(/^import \{GUIDE_SCOPE,axisGuideValidateResult,axisProgramCompletedSlots\} from '.\/axis-program-guide\.mjs';\n/m,'').replace(/^export /gm,'');
 const program='const axisProgramModule=(()=>{\n'+read('lib/axis-training-program-candidate.mjs').replace(/^export /gm,'')+'\nreturn {POSTURE_CONDITIONING,initialTarget,nextProgramSession};})();\n';
-const runtime=program+read('runtime/axis-training-program-preview.js')+'\n'+read('runtime/axis-program-guide.js')+'\n'+read('runtime/axis-live-timed.js')+'\n'+read('runtime/axis-today-continuity.js');
+const runtime=program+read('runtime/axis-training-program-preview.js')+'\n'+read('runtime/axis-program-guide.js')+'\n'+read('runtime/axis-program-history.js')+'\n'+read('runtime/axis-live-timed.js')+'\n'+read('runtime/axis-today-continuity.js');
 if(/^\s*(import|export)\s/m.test(pure)||/^\s*(import|export)\s/m.test(runtime))
  fail('Unexpected browser modules in canonical closure');
 // Hook after the fully-built 8.32 + strength P2 runtime.
@@ -28,6 +29,9 @@ subst("  localStorage.removeItem(AXIS_STRENGTH_KEY);\n  axisStrengthRender();ren
  "  axisContinuityAfterSaved(e);\n  localStorage.removeItem(AXIS_STRENGTH_KEY);\n  axisStrengthRender();render();toast(axisStrengthLabel('success'));");
 subst("if(strengthEq?.type==='strength')return axisLiveStrengthStart(id);",
  "if(strengthEq?.type==='strength')return axisLiveStrengthStart(id);if(strengthEq?.type==='cardio')return axisTimedStart(id);");
+// Existing history and report owners, including the report print surface.
+subst("openSheet('detailSheet');bindDynamic();hydrateThumbs();$('#sessionReportBtn')","axisProgramAppendHistory(ss);openSheet('detailSheet');bindDynamic();hydrateThumbs();$('#sessionReportBtn')");
+subst("+'</section></article>'}","+'</section>'+axisProgramHistoryHtml(state.sessions.find(s=>String(s.id)===String(x.id)))+'</article>'}");
 if(app.split('function axis821CommitEncounter(e,eq){').length!==2)
  fail('canonical Encounter writer disappeared');
 try{new Function(app)}catch(e){fail('assembled runtime syntax '+e.message)}

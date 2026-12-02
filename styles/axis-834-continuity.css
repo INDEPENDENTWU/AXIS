@@ -105,3 +105,17 @@ body.axisContinuityRunActive #axisStrengthResume{display:none!important}
 .axisProgramGuideCue{font-size:14px;color:var(--text);line-height:1.6;margin:8px 0 12px;overflow-wrap:anywhere}
 .axisProgramStart{white-space:normal;text-wrap:balance}
 .axisProgramStart.axisContinuityPrimary{min-height:52px}
+
+/* Program evidence: shared detail/report rows, existing theme and density. */
+.axisProgramHistory{min-width:0;margin:16px 0;padding:14px 0;border-top:1px solid var(--line2);color:var(--text)}
+.axisProgramHistory h3,.axisProgramHistory h4{font-size:13px;line-height:1.4;margin:0 0 8px;color:var(--muted);font-weight:650}
+.axisProgramHistoryHead{display:grid;gap:5px;font-size:14px;line-height:1.45}
+.axisProgramHistoryHead span,.axisProgramHistory p{font-size:12px;color:var(--muted);line-height:1.5}
+.axisProgramHistoryRows{margin-top:14px}
+.axisProgramHistoryMovement{border-top:1px solid var(--line2);padding:10px 0;min-width:0;break-inside:avoid}
+.axisProgramHistoryName,.axisProgramHistoryEntry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:baseline;gap:10px;line-height:1.5;font-size:13px;overflow-wrap:anywhere}
+.axisProgramHistoryName small,.axisProgramHistoryEntry span{color:var(--muted);font-size:12px}
+.axisProgramHistoryEntry{padding-top:7px;font-variant-numeric:tabular-nums}
+.axisProgramHistoryEntry b{font-weight:500;text-align:end}
+@media(max-width:340px){.axisProgramHistoryEntry{grid-template-columns:minmax(0,1fr)}.axisProgramHistoryEntry b{text-align:start}}
+@media print{.axisProgramHistory{color:#222;border-color:#ccc}.axisProgramHistory h3,.axisProgramHistory h4,.axisProgramHistory p,.axisProgramHistoryHead span,.axisProgramHistoryName small,.axisProgramHistoryEntry span{color:#555}.axisProgramHistoryMovement{border-color:#ddd}}

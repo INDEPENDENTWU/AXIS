@@ -104,6 +104,24 @@ try{
  if(await page.locator('#axisProgramPreview').getAttribute('open')===null)await click('#axisProgramPreview summary');
  assert.equal(await page.locator('#axisProgramPreview [role=progressbar]').getAttribute('aria-valuenow'),'1');
  assert.equal(await page.locator('#axisProgramPreview [data-program=session]').inputValue(),'1');
+ await click('[data-view="historyView"]');
+ await click('[data-session="'+saved.id+'"]');
+ const history=page.locator('#detail [data-program-history]');
+ await history.waitFor({state:'visible'});
+ assert.equal(await history.count(),1);
+ const doorHistory=history.locator('[data-program-history-step="doorway-stretch"]');
+ assert.equal(await doorHistory.locator('.axisProgramHistoryEntry').count(),4);
+ assert.ok((await doorHistory.innerText()).includes('30'));
+ assert.equal(await history.locator('[data-program-history-step="row"]').count(),0,'canonical machine results stay in the existing event list');
+ assert.equal(await history.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
+ await click('#sessionReportBtn');
+ const report=page.locator('#reportPreview [data-program-history]');
+ await report.waitFor({state:'visible'});
+ assert.equal(await report.count(),1);
+ assert.equal(await report.locator('[data-program-history-step="doorway-stretch"] .axisProgramHistoryEntry').count(),4);
+ await page.emulateMedia({media:'print'});
+ assert.equal(await report.evaluate(e=>getComputedStyle(e).display!=='none'),true);
+ await page.emulateMedia({media:'screen'});
  assert.deepEqual(errors,[]);
- console.log('PASS '+engine+' full program '+recorded+' Encounters + '+guided+' guided step results, explicit sides, pause/reload, archived proof and next slot');
+ console.log('PASS '+engine+' full program '+recorded+' Encounters + '+guided+' guided step results, explicit sides, pause/reload, archived proof, next slot, session detail and printable training report');
 }finally{await browser.close()}
