@@ -47,7 +47,7 @@ jobs:
     # Retired automatic publishing: only the separately admitted official-release workflow may publish.
     if: ${{ false }}
     needs: package-contract
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 50
     env:
       EDGEONE_API_TOKEN: ${{ secrets.EDGEONE_API_TOKEN }}

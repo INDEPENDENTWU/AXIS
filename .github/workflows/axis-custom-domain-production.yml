@@ -36,7 +36,7 @@ jobs:
     # Official dual-provider dispatcher now owns post-publish custom-domain verification. Keep this source gate, not an automatic pre-release live probe.
     if: ${{ false }}
     needs: contract
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
       EDGEONE_CUSTOM_DOMAIN_URL: https://axis.juele.fun
