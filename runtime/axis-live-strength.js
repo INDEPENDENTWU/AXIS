@@ -172,7 +172,7 @@ function axisLiveStrengthStart(id,plannedTarget=null){
  try{
   const old=axisStrengthRead();
   if(old){axisStrengthOpen();if(old.objectId!==id)toast(axisStrengthLabel('conflict'));return old.objectId===id}
-  if(axisPreplayRead()||axis832Conflict()){toast(axisStrengthLabel('conflict'));return false}
+  if(axisTimedRead()||axisPreplayRead()||axis832Conflict()){toast(axisStrengthLabel('conflict'));return false}
   const eq=axis831ExactFlowEq(id);
   if(!eq||eq.type!=='strength'){toast(axis832Copy('unavailable'));return false}
   const spec=axis832Compile('object',id);

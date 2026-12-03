@@ -259,7 +259,7 @@ function axisContinuityRenderStage(){
   btn('next',axisContinuityText('next'),'axisStrengthPrimary')+
   btn('stop',axisContinuityText('stop'),'axisStrengthQuiet');
  else if(p.stage==='complete')inner+=
-  (evidence.length===0?'<p>'+axisContinuityText('noSave')+'</p>':'')+
+  (evidence.length===0&&!(axisProgramIsFull(p)&&p.guided.some(g=>g.entries.length))?'<p>'+axisContinuityText('noSave')+'</p>':'')+
   btn('finish',axisContinuityText('finish'),'axisStrengthPrimary');
  else inner+=btn('dismiss',axisContinuityText('dismissed'),'axisStrengthPrimary');
  $('#axisStrengthContent').innerHTML=inner;
@@ -309,6 +309,35 @@ function axisContinuityStop(){
   axisContinuityFinish();return true;
  }catch(e){console.warn('[AXIS continuity early stop]',e);toast(axisContinuityText('failed'));return false}
 }
+// The existing completeFinish owner archives an actual guide-only Session.
+// A stable identity makes retry/reload idempotent, even if the draft acknowledgement fails.
+function axisContinuityFinishGuides(p){
+ const id='S-program-'+p.id;
+ const proof=axisProgramArchiveProof(p,[]);
+ const matches=s=>s?.id===id&&Array.isArray(s.events)&&s.events.length===0&&
+  JSON.stringify(s.program)===JSON.stringify(proof)&&Number.isFinite(s.end);
+ const stored=()=>JSON.parse(localStorage.getItem('axis_v60_state')||'{}').sessions?.find(s=>s.id===id);
+ const existing=state.sessions.find(s=>s.id===id);
+ if(existing||stored()){
+  if(!matches(existing)||!matches(stored()))throw Error('guide archive identity conflict');
+  return id;
+ }
+ if(state.active)throw Error('foreign active Session');
+ const before=state.sessions.slice();
+ // Only explicit reviewed guide measurements qualify. No fabricated Object Encounter.
+ state.active={id,start:p.createdAt,events:[],program:proof};
+ try{
+  completeFinish();closeSheet('finishSheet');
+  if(!matches(state.sessions.find(s=>s.id===id))||!matches(stored()))throw Error('guide archive not persisted');
+  return id;
+ }catch(e){
+  // The canonical save can fail silently. Retain the complete draft for retry.
+  // If persistence succeeded before a render error, acknowledge that exact archive.
+  if(matches(state.sessions.find(s=>s.id===id))&&matches(stored()))return id;
+  state.sessions=before;state.active=null;
+  throw e;
+ }
+}
 function axisContinuityFinish(){
  const p=axisContinuityRead();
  if(!p||p.stage!=='complete')return false;
@@ -336,6 +365,8 @@ function axisContinuityFinish(){
    if(!existing||(axisProgramIsFull(p)&&existing.program?.runId!==p.id)){toast(axisContinuityText('failed'));return false}
    sessionId=existing.id;
   }
+ }else if(axisProgramIsFull(p)&&p.guided.some(g=>g.entries.length)){
+  try{sessionId=axisContinuityFinishGuides(p)}catch(e){console.warn('[AXIS guided Session archive]',e);toast(axisContinuityText('failed'));return false}
  }
  const next=axisContinuityDone(p,sessionId);
  if(!axisContinuityWrite(next))return false;
@@ -375,6 +406,7 @@ function axisContinuityAction(action,button){
   axisContinuityRenderToday();render();return;
  }
  if(action==='abandon'&&p.stage==='between'){
+  if(axisProgramIsFull(p)){axisContinuityStop();return}
   if(!confirm(axisContinuityText('abandonAsk')))return;
   localStorage.removeItem(AXIS_CONTINUITY_KEY);
   $('#axisStrengthSheet')?.classList.remove('show');
