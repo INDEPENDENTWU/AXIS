@@ -149,8 +149,8 @@ function axisProgramStartNext(){
   const next=axisProgramNextSlot().next;
   if(!next)return false;
   const template=axisProgramModule.POSTURE_CONDITIONING;
-  const recordable=axisProgramRecordable(template,next.sessionIndex,next.cycle,axis831ExactFlowEq,axisProgramModule.initialTarget);
-  const program=axisProgramGuidePlan(template,next.sessionIndex,next.cycle,recordable,axisProgramModule.initialTarget);
+  const recordable=axisProgramRecordable(template,next.sessionIndex,next.cycle,axis831ExactFlowEq,axisProgramTargetFor);
+  const program=axisProgramGuidePlan(template,next.sessionIndex,next.cycle,recordable,axisProgramTargetFor);
   const run=axisContinuityCreateProgram({id:crypto.randomUUID(),program,now:Date.now()});
   if(!axisContinuityWrite(run))return false;
   return axisContinuityLaunch();

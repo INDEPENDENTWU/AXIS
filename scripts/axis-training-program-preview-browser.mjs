@@ -3,7 +3,7 @@ const {chromium,webkit}=await import('playwright');
 const engine=process.env.AXIS_ENGINE||'chromium';
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox']}: {})});
 try {
- for(const width of [320,390,430]){
+ for(const width of [320,360,390,430]){
   const context=await browser.newContext({viewport:{width,height:844},locale:'zh-TW',hasTouch:true,isMobile:engine==='webkit'});
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(String(e)));
@@ -15,6 +15,22 @@ try {
   await preview.locator('summary').click();
   assert.equal(await preview.getAttribute('open'),'');
   assert.equal(await preview.locator('.axisProgramRow').count(),13);
+  await preview.locator('[data-program-edit=open]').click();
+  await preview.locator('[data-program-editor-step]').selectOption('A-08');
+  const sets=preview.locator('[data-program-field=sets]');
+  await sets.fill('1');await sets.press('Tab');
+  assert.match(await preview.locator('[data-program-row=A-08] .axisProgramTarget').innerText(),/^1\s/);
+  await sets.fill('99');await sets.press('Tab');
+  assert.equal(await sets.inputValue(),'1','invalid set override must not replace prior valid target');
+  assert.equal(await preview.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true,'editor overflow');
+  for(const el of await preview.locator('.axisProgramEditor input,.axisProgramEditor select,.axisProgramEditor button').all()){
+   const box=await el.boundingBox();assert.ok(box&&box.height>=44,'editor touch target below 44px');
+  }
+  await preview.locator('[data-program-edit=reset]').click();
+  assert.equal(await sets.inputValue(),'');
+  assert.match(await preview.locator('[data-program-row=A-08] .axisProgramTarget').innerText(),/^2\s/);
+  await preview.locator('[data-program-edit=done]').click();
+  assert.equal(await preview.locator('.axisProgramEditor').count(),0);
   await preview.locator('[data-program=session]').selectOption('3');
   assert.equal(await preview.locator('.axisProgramRow').count(),12);
   assert.equal(await preview.locator('[data-program=session]').inputValue(),'3');
@@ -30,5 +46,5 @@ try {
   assert.deepEqual(errors,[]);
   await context.close();
  }
- console.log('PASS '+engine+' preview interactions 320/390/430');
+ console.log('PASS '+engine+' preview/editor interactions 320/360/390/430');
 } finally {await browser.close()}

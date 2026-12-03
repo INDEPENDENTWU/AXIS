@@ -12,7 +12,7 @@ const pure=read('lib/axis-program-guide.mjs').replace(/^export /gm,'')+'\n'+
  read('lib/axis-continuity-run.mjs').replace(/^import \{axisProgramValidateIntent,axisProgramEvidence\} from '.\/axis-program-execution\.mjs';\n/m,'').replace(/^import \{GUIDE_SCOPE,axisGuideCreate,axisGuideValidate,axisGuideAction,axisGuideConfirm,axisGuideValidateResult\} from '.\/axis-program-guide\.mjs';\n/m,'').replace(/^export /gm,'')+'\n'+
  read('lib/axis-live-timed.mjs').replace(/^export /gm,'')+'\n'+
  read('lib/axis-program-history.mjs').replace(/^import \{GUIDE_SCOPE,axisGuideValidateResult,axisProgramCompletedSlots\} from '.\/axis-program-guide\.mjs';\n/m,'').replace(/^export /gm,'');
-const program='const axisProgramModule=(()=>{\n'+read('lib/axis-training-program-candidate.mjs').replace(/^export /gm,'')+'\nreturn {POSTURE_CONDITIONING,initialTarget,nextProgramSession};})();\n';
+const program='const axisProgramModule=(()=>{\n'+read('lib/axis-training-program-candidate.mjs').replace(/^export /gm,'')+'\nreturn {POSTURE_CONDITIONING,initialTarget,nextProgramSession,programEditableFields,programEditedTarget};})();\n';
 const runtime=program+read('runtime/axis-training-program-preview.js')+'\n'+read('runtime/axis-program-guide.js')+'\n'+read('runtime/axis-program-history.js')+'\n'+read('runtime/axis-live-timed.js')+'\n'+read('runtime/axis-today-continuity.js');
 if(/^\s*(import|export)\s/m.test(pure)||/^\s*(import|export)\s/m.test(runtime))
  fail('Unexpected browser modules in canonical closure');

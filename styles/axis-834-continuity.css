@@ -119,3 +119,8 @@ body.axisContinuityRunActive #axisStrengthResume{display:none!important}
 .axisProgramHistoryEntry b{font-weight:500;text-align:end}
 @media(max-width:340px){.axisProgramHistoryEntry{grid-template-columns:minmax(0,1fr)}.axisProgramHistoryEntry b{text-align:start}}
 @media print{.axisProgramHistory{color:#222;border-color:#ccc}.axisProgramHistory h3,.axisProgramHistory h4,.axisProgramHistory p,.axisProgramHistoryHead span,.axisProgramHistoryName small,.axisProgramHistoryEntry span{color:#555}.axisProgramHistoryMovement{border-color:#ddd}}
+
+.axisProgramEditor{display:grid;gap:12px;padding:12px 0;border-block:1px solid var(--line2);min-width:0}
+.axisProgramField input{box-sizing:border-box;min-width:0;width:100%;min-height:46px;border:1px solid var(--line2);background:var(--s2);color:var(--text);border-radius:10px;font:inherit;font-size:16px;padding:8px}
+.axisProgramField input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.axisProgramField input::placeholder{color:var(--muted);opacity:1}

@@ -2,6 +2,7 @@
  * It never launches, persists or records exercise. No second timer or writer.
  */
 let axisProgramSessionIndex=0,axisProgramFirstCycle=true,axisProgramExpanded=false,axisProgramLastSlot=null;
+let axisProgramEditId=null,axisProgramEdits=Object.create(null);
 const axisProgramCopy={
  'zh-Hant':{name:'體態與體能',title:'訓練計畫',meta:'5 次訓練 / 輪 · 4 輪 · 每次 90–120 分鐘',preview:'計畫預覽',pending:'完整連續執行尚未接入。此處可查看每次安排；不會建立訓練記錄。',session:'訓練',first:'第一輪適應',regular:'後續目標',stage:['熱身','體態矯正','輕量啟動','集中力量','有氧','放鬆'],sessions:['背部・厚度','核心・下半身','肩部','核心・穩定','背部・寬度'],set:'組',rep:'次',sec:'秒',min:'分鐘',rest:'休息',each:'每側',hand:'每手',body:'徒手',lowest:'器械最低阻力試做',trial:'試重',optional:'選做',easy:'輕鬆',moderate:'中等強度',hold:'每次維持',hint:'重量依動作品質及恢復調整，不必強制加重。'},
  'zh-Hans':{name:'体态与体能',title:'训练计划',meta:'5 次训练 / 轮 · 4 轮 · 每次 90–120 分钟',preview:'计划预览',pending:'完整连续执行尚未接入。此处可查看每次安排；不会建立训练记录。',session:'训练',first:'第一轮适应',regular:'后续目标',stage:['热身','体态矫正','轻量启动','集中力量','有氧','放松'],sessions:['背部・厚度','核心・下半身','肩部','核心・稳定','背部・宽度'],set:'组',rep:'次',sec:'秒',min:'分钟',rest:'休息',each:'每侧',hand:'每手',body:'徒手',lowest:'器械最低阻力试做',trial:'试重',optional:'选做',easy:'轻松',moderate:'中等强度',hold:'每次保持',hint:'重量依动作质量及恢复调整，不必强制加重。'},
@@ -22,8 +23,34 @@ function axisProgramName(step,lang){
  return lang==='zh-Hant'?step.label:axisProgramNames[step.key]?.[lang==='en'?1:0]||step.label;
 }
 function axisProgramRange(a){return a[0]===a[1]?String(a[0]):a.join('–')}
-function axisProgramTargets(step,copy){
- const t=axisProgramModule.initialTarget(step,axisProgramFirstCycle?1:2);
+function axisProgramEditCopy(){
+ const lang=axisProgramLocale();
+ return lang==='en'?{edit:'Adjust this session',done:'Done',reset:'Restore defaults',step:'Movement',hint:'Only this upcoming session. Targets are saved when you start. Actual results stay separate.',invalid:'Use a number within the displayed range.',fields:{sets:'Sets',reps:'Reps per set',seconds:'Hold seconds',minutes:'Minutes',holdSeconds:'Seconds per rep',restSeconds:'Rest seconds',trialKg:'Trial load (kg)'}}:
+ lang==='zh-Hant'?{edit:'調整本次計畫',done:'完成調整',reset:'恢復預設',step:'動作',hint:'只調整下一次訓練，開始後保存目標；實際成果分開記錄。',invalid:'請輸入有效範圍內的數值。',fields:{sets:'組數',reps:'每組次數',seconds:'保持秒數',minutes:'分鐘',holdSeconds:'每次保持秒數',restSeconds:'休息秒數',trialKg:'試重（kg）'}}:
+ {edit:'调整本次计划',done:'完成调整',reset:'恢复默认',step:'动作',hint:'仅调整下一次训练，开始后保存目标；实际成果分开记录。',invalid:'请输入有效范围内的数值。',fields:{sets:'组数',reps:'每组次数',seconds:'保持秒数',minutes:'分钟',holdSeconds:'每次保持秒数',restSeconds:'休息秒数',trialKg:'试重（kg）'}};
+}
+function axisProgramTargetFor(step,cycle){
+ const next=axisProgramNextSlot().next;
+ if(!next||next.cycle!==cycle||!axisProgramModule.POSTURE_CONDITIONING.sessions[next.sessionIndex].steps.some(s=>s.id===step.id))return axisProgramModule.initialTarget(step,cycle);
+ return axisProgramModule.programEditedTarget(step,cycle,axisProgramEdits[step.id]||{});
+}
+function axisProgramEditMarkup(session,next,isNext,c){
+ if(!isNext||!next)return '';
+ const words=axisProgramEditCopy(),label=axisProgramLocale();
+ const edit=axisProgramEditId!==null;
+ const button=(action,text)=>'<button type="button" class="axisContinuityQuiet" data-program-edit="'+action+'">'+esc(text)+'</button>';
+ if(!edit)return button('open',words.edit);
+ const step=session.steps.find(s=>s.id===axisProgramEditId)||session.steps[0],t=axisProgramModule.initialTarget(step,next.cycle),o=axisProgramEdits[step.id]||{};
+ const fields=axisProgramModule.programEditableFields(step,next.cycle).map(f=>{
+  const value=Object.hasOwn(o,f.key)?String(o[f.key]):'';
+  const original=Array.isArray(t[f.key])?axisProgramRange(t[f.key]):t[f.key]===null?c.lowest:String(t[f.key]);
+  const unit=f.key==='trialKg'&&t.loadBasis==='per-hand'?' / '+c.hand:'';
+  return '<label class="axisProgramField"><span>'+esc(words.fields[f.key]+unit)+'</span><input type="number" inputmode="'+(f.step===1?'numeric':'decimal')+'" data-program-field="'+f.key+'" min="'+f.min+'" max="'+f.max+'" step="'+f.step+'" placeholder="'+esc(original)+'" value="'+esc(value)+'"></label>';
+ }).join('');
+ return '<div class="axisProgramEditor"><label class="axisProgramField"><span>'+esc(words.step)+'</span><select data-program-editor-step>'+session.steps.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===step.id?' selected':'')+'>'+esc(axisProgramName(s,label))+'</option>').join('')+'</select></label><div class="axisProgramFields">'+fields+'</div><p>'+esc(words.hint)+'</p><div class="axisProgramFields">'+button('reset',words.reset)+button('done',words.done)+'</div></div>';
+}
+function axisProgramTargets(step,copy,cycle,edited){
+ const t=edited?axisProgramTargetFor(step,cycle):axisProgramModule.initialTarget(step,cycle);
  const main=t.minutes?t.minutes+' '+copy.min+' · '+(t.effort==='moderate'?copy.moderate:copy.easy):
   t.sets+' '+copy.set+' × '+axisProgramRange(t.reps||t.seconds)+' '+(t.reps?copy.rep:copy.sec)+(t.side?' / '+copy.each:'');
  const detail=[];
@@ -38,7 +65,7 @@ function axisProgramRenderPreview(host){
  if(!host||axisContinuityRead()||state.active||axisStrengthRead()||axisTimedRead()||axisPreplayRead()||axis832Conflict())return;
  const lang=axisProgramLocale(),c=axisProgramCopy[lang],program=axisProgramModule.POSTURE_CONDITIONING;
  const progress=axisProgramNextSlot(),next=progress.next,guideCopy=axisProgramGuideCopy(),slotKey=next?String(next.slot):'done';
- if(axisProgramLastSlot!==slotKey){axisProgramLastSlot=slotKey;if(next){axisProgramSessionIndex=next.sessionIndex;axisProgramFirstCycle=next.cycle===1}}
+ if(axisProgramLastSlot!==slotKey){axisProgramLastSlot=slotKey;axisProgramEditId=null;axisProgramEdits=Object.create(null);if(next){axisProgramSessionIndex=next.sessionIndex;axisProgramFirstCycle=next.cycle===1}}
  const session=program.sessions[axisProgramSessionIndex];
  const stages=['warmup','posture','activation','strength','cardio','cooldown'];
  const copy=axisProgramRunCopy();
@@ -56,12 +83,53 @@ function axisProgramRenderPreview(host){
   const steps=session.steps.filter(s=>s.stage===stage);
   if(!steps.length)return '';
   return '<section class="axisProgramStage"><h4>'+esc(c.stage[index])+'</h4>'+steps.map(step=>{
-   const t=axisProgramTargets(step,c);
-   return '<div class="axisProgramRow"><div class="axisProgramRowName">'+esc(axisProgramName(step,lang))+'</div><div class="axisProgramTarget">'+esc(t.main)+'</div>'+'<small>'+esc([t.detail,available.has(step.id)?guideCopy.record:guideCopy.guide].filter(Boolean).join(' · '))+'</small>'+'</div>';
+   const t=axisProgramTargets(step,c,isNext?next.cycle:axisProgramFirstCycle?1:2,isNext);
+   return '<div class="axisProgramRow" data-program-row="'+esc(step.id)+'"><div class="axisProgramRowName">'+esc(axisProgramName(step,lang))+'</div><div class="axisProgramTarget">'+esc(t.main)+'</div>'+'<small>'+esc([t.detail,available.has(step.id)?guideCopy.record:guideCopy.guide].filter(Boolean).join(' · '))+'</small>'+'</div>';
   }).join('')+'</section>';
  }).join('');
- host.insertAdjacentHTML('beforeend','<details class="axisProgramPreview" id="axisProgramPreview"'+(axisProgramExpanded?' open':'')+'><summary><span><small>'+esc(c.title)+'</small><strong>'+esc(c.name)+'</strong><small>'+esc(progressLabel+' · '+nextLabel)+'</small></span></summary><div class="axisProgramBody"><p class="axisProgramNotice">'+esc(guideCopy.notice)+'</p><p>'+esc(c.meta)+'</p><div class="axisProgramProgress" role="progressbar" aria-valuemin="0" aria-valuemax="'+progress.total+'" aria-valuenow="'+progress.completed+'" aria-label="'+esc(guideCopy.progress)+'"><i style="width:'+Math.round(progress.completed/progress.total*100)+'%"></i></div><div class="axisProgramFields">'+select+phase+'</div>'+action+'<div class="axisProgramStages">'+rows+'</div><p>'+esc(c.hint)+'</p></div></details>');
+ host.insertAdjacentHTML('beforeend','<details class="axisProgramPreview" id="axisProgramPreview"'+(axisProgramExpanded?' open':'')+'><summary><span><small>'+esc(c.title)+'</small><strong>'+esc(c.name)+'</strong><small>'+esc(progressLabel+' · '+nextLabel)+'</small></span></summary><div class="axisProgramBody"><p class="axisProgramNotice">'+esc(guideCopy.notice)+'</p><p>'+esc(c.meta)+'</p><div class="axisProgramProgress" role="progressbar" aria-valuemin="0" aria-valuemax="'+progress.total+'" aria-valuenow="'+progress.completed+'" aria-label="'+esc(guideCopy.progress)+'"><i style="width:'+Math.round(progress.completed/progress.total*100)+'%"></i></div><div class="axisProgramFields">'+select+phase+'</div>'+action+axisProgramEditMarkup(session,next,isNext,c)+'<div class="axisProgramStages">'+rows+'</div><p>'+esc(c.hint)+'</p></div></details>');
  const details=host.querySelector('#axisProgramPreview');
+ const redraw=(selector)=>{
+  axisProgramExpanded=true;details.remove();axisProgramRenderPreview(host);
+  if(selector)host.querySelector(selector)?.focus({preventScroll:true});
+ };
+ details.addEventListener('click',e=>{
+  const b=e.target.closest('[data-program-edit]');
+  if(!b||!isNext)return;
+  const action=b.dataset.programEdit;
+  if(action==='open'){axisProgramEditId=session.steps[0].id;redraw('[data-program-editor-step]')}
+  else if(action==='reset'){axisProgramEdits=Object.create(null);redraw('[data-program-edit="reset"]')}
+  else if(action==='done'){axisProgramEditId=null;redraw('[data-program-edit="open"]')}
+ });
+ details.addEventListener('change',e=>{
+  if(!isNext)return;
+  if(e.target.matches('[data-program-editor-step]')){
+   if(session.steps.some(s=>s.id===e.target.value)){axisProgramEditId=e.target.value;redraw('[data-program-editor-step]')}
+   return;
+  }
+  const field=e.target.dataset.programField;
+  if(!field)return;
+  const step=session.steps.find(s=>s.id===axisProgramEditId);
+  if(!step)return;
+  const nextOverride={...(axisProgramEdits[step.id]||{})};
+  if(e.target.value.trim()==='')delete nextOverride[field];
+  else nextOverride[field]=Number(e.target.value);
+  try{
+   axisProgramModule.programEditedTarget(step,next.cycle,nextOverride);
+   axisProgramEdits[step.id]=nextOverride;
+  }catch{
+   toast(axisProgramEditCopy().invalid);
+   e.target.value=Object.hasOwn(axisProgramEdits[step.id]||{},field)?String(axisProgramEdits[step.id][field]):'';
+   return;
+  }
+  // Preserve focus and the next tap: updating a number must not replace the form.
+  const row=Array.from(details.querySelectorAll('[data-program-row]')).find(el=>el.dataset.programRow===step.id);
+  if(row){
+   const t=axisProgramTargets(step,c,next.cycle,true);
+   row.querySelector('.axisProgramTarget').textContent=t.main;
+   row.querySelector('small').textContent=[t.detail,available.has(step.id)?guideCopy.record:guideCopy.guide].filter(Boolean).join(' · ');
+  }
+ });
  details.querySelector('[data-program-start]')?.addEventListener('click',e=>{
   const button=e.currentTarget;
   if(button.dataset.programStart==='next'&&next){axisProgramSessionIndex=next.sessionIndex;axisProgramFirstCycle=next.cycle===1;axisProgramExpanded=true;details.remove();axisProgramRenderPreview(host);host.querySelector('[data-program-start]')?.focus({preventScroll:true});return}

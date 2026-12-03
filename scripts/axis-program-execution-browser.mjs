@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 const {chromium,webkit}=await import('playwright');
 const engine=process.env.AXIS_ENGINE||'chromium';
-const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox']}: {})});
+const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox'],...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})}: {})});
 try{
  const context=await browser.newContext({viewport:{width:390,height:844},locale:'zh-TW',hasTouch:true,isMobile:engine==='webkit'});
  const page=await context.newPage(),errors=[];
@@ -15,6 +15,18 @@ try{
  await page.goto(process.env.AXIS_URL||'http://127.0.0.1:4173',{waitUntil:'domcontentloaded'});
  await page.locator('#axisProgramPreview').waitFor();
  await click('#axisProgramPreview summary');
+ // Change one upcoming session before it starts. These are intent, not actuals.
+ await click('[data-program-edit=open]');
+ await page.locator('[data-program-editor-step]').selectOption('A-04');
+ await fill('[data-program-field=seconds]',25);
+ await page.locator('[data-program-field=seconds]').press('Tab');
+ await page.locator('[data-program-editor-step]').selectOption('A-08');
+ await fill('[data-program-field=sets]',1);
+ await page.locator('[data-program-field=sets]').press('Tab');
+ await fill('[data-program-field=restSeconds]',45);
+ await page.locator('[data-program-field=restSeconds]').press('Tab');
+ await click('[data-program-edit=done]');
+ assert.equal((await state()).sessions.length,0);
  await click('[data-program-start=start]');
  await page.locator('#axisStrengthSheet.show').waitFor();
  let p=await run();
@@ -26,6 +38,9 @@ try{
  assert.equal(p.program.steps.filter(s=>s.objectId==='treadmill').length,2);
  assert.equal(await page.locator('#quickRecordSheet.show').count(),0);
  const planned=p.program.steps;
+ assert.deepEqual(planned.find(s=>s.key==='doorway-stretch').target.seconds,[25,25]);
+ assert.equal(planned.find(s=>s.key==='row').target.sets,1);
+ assert.equal(planned.find(s=>s.key==='row').target.restSeconds,45);
  let recorded=0,guided=0;
  for(let index=0;index<planned.length;index++){
   p=await run();assert.equal(p.index,index);assert.equal(p.stage,'running');
@@ -94,7 +109,7 @@ try{
  assert.equal(saved.events.filter(e=>e.equipmentId==='treadmill').length,2);
  const door=saved.program.guided.find(g=>saved.program.plan.steps[g.index].key==='doorway-stretch');
  assert.deepEqual(door.entries.map(e=>e.side),['left','right','left','right']);
- assert.ok(door.entries.every(e=>e.seconds===30&&e.reps===null&&e.weightKg===null));
+ assert.ok(door.entries.every(e=>e.seconds===25&&e.reps===null&&e.weightKg===null));
  await click('#axisStrengthSheet [data-continuity=dismiss]');
  await page.locator('#axisProgramPreview').waitFor();
  assert.equal(await page.locator('#axisProgramPreview [role=progressbar]').getAttribute('aria-valuenow'),'1');
@@ -111,7 +126,7 @@ try{
  assert.equal(await history.count(),1);
  const doorHistory=history.locator('[data-program-history-step="doorway-stretch"]');
  assert.equal(await doorHistory.locator('.axisProgramHistoryEntry').count(),4);
- assert.ok((await doorHistory.innerText()).includes('30'));
+ assert.ok((await doorHistory.innerText()).includes('25'));
  assert.equal(await history.locator('[data-program-history-step="row"]').count(),0,'canonical machine results stay in the existing event list');
  assert.equal(await history.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
  await click('#sessionReportBtn');
@@ -122,6 +137,28 @@ try{
  await page.emulateMedia({media:'print'});
  assert.equal(await report.evaluate(e=>getComputedStyle(e).display!=='none'),true);
  await page.emulateMedia({media:'screen'});
+ // Use the canonical binary backup in a disposable test context, never real user storage.
+ await page.reload({waitUntil:'domcontentloaded'});
+ await click('#settingsBtn');
+ await page.locator('#settingsSheet').waitFor();
+ await click('#storageBtn');
+ await page.locator('#storageSheet').waitFor();
+ await click('#backupBtn');
+ await page.waitForFunction(()=>window.__AXIS_BACKUP_EXPORT_READY__?.file,undefined,{timeout:45000});
+ await page.evaluate(async()=>{
+  const file=window.__AXIS_BACKUP_EXPORT_READY__.file,api=window.__AXIS_PORTABLE_BACKUP__;
+  await api.verifyFile(file);
+  for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k?.startsWith('axis_'))localStorage.removeItem(k)}
+  await window.__AXIS_MEDIA_STORE__.replaceAll([]);
+  await api.restoreFile(file);
+ });
+ await page.waitForFunction(id=>JSON.parse(localStorage.getItem('axis_v60_state')||'{}').sessions?.some(s=>s.id===id),saved.id,{timeout:15000});
+ const restored=(await state()).sessions.find(s=>s.id===saved.id);
+ assert.deepEqual(restored.program,saved.program,'binary backup changed guided evidence or edited intent');
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.locator('#axisProgramPreview').waitFor();
+ if(await page.locator('#axisProgramPreview').getAttribute('open')===null)await click('#axisProgramPreview summary');
+ assert.equal(await page.locator('#axisProgramPreview [role=progressbar]').getAttribute('aria-valuenow'),'1');
  assert.deepEqual(errors,[]);
  console.log('PASS '+engine+' full program '+recorded+' Encounters + '+guided+' guided step results, explicit sides, pause/reload, archived proof, next slot, session detail and printable training report');
 }finally{await browser.close()}
