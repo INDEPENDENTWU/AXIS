@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "authority": "governance-audit-only",
-  "sequence": 34,
-  "base_release": "8.31",
+  "sequence": 35,
+  "base_release": "8.35",
   "release": "8.35",
-  "decision": "bump",
-  "change_class": "product-runtime",
-  "summary": "8.35 consolidated Today continuity and Training Program candidate: canonical strength and timed sessions, guided posture evidence, four rounds, history and printable report. Prior certified 8.31 evidence retained; live 8.32 is unsealed."
+  "decision": "confirm",
+  "change_class": "infrastructure",
+  "summary": "Restore explicit opt-in automated dual-provider publication with exact-main CI and prepublication dual-browser checks; independent physical certification remains separate. No runtime version change."
 }

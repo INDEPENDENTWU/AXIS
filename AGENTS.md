@@ -23,3 +23,7 @@ Before deployment work, read `DEPLOYMENT_POLICY.md`.
 - A deployment read-back 404, missing project, Vercel Authentication page on the public production URL, or `404_NOT_FOUND` is a release blocker.
 
 Preserve the existing healthy Git deployment topology; do not replace it with ad-hoc projects during iteration.
+
+## Release intent
+
+Ordinary development commits and merges must not trigger Production. When the owner explicitly asks to publish, use the exact-main official workflow (manual dispatch or change the governed release-request file). Keep provider identity, prepublication tests, exact-main CI and public manifest verification intact. Do not create a release request for routine optimization. Automated publication is not independent physical-device certification.

@@ -1,15 +1,24 @@
 name: AXIS Dual-Provider Official Production Release
 
 on:
+  push:
+    branches: [main]
+    paths: ['governance/release-request.json']
   workflow_dispatch:
     inputs:
       release_sha:
         description: "Exact accepted 40-character merged-main source commit"
         required: true
         type: string
+      require_independent_certification:
+        description: 'Require externally verified physical P01–P20 admission instead of automated publication'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: axis-dual-provider-official-production
@@ -17,11 +26,13 @@ concurrency:
 
 jobs:
   release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     env:
-      AXIS_RELEASE_SHA: ${{ inputs.release_sha }}
-      AXIS_EDGEONE_CONFIRM_SHA: ${{ inputs.release_sha }}
+      AXIS_RELEASE_SHA: ${{ github.event_name == 'push' && github.sha || inputs.release_sha }}
+      AXIS_EDGEONE_CONFIRM_SHA: ${{ github.event_name == 'push' && github.sha || inputs.release_sha }}
+      AXIS_RELEASE_MODE: ${{ inputs.require_independent_certification && 'independent' || 'automated' }}
       AXIS_OFFICIAL_DOMAIN_URL: https://axis.juele.fun
       AXIS_VERCEL_PROJECT_ID: prj_8JJhe0nj2CryZb4xHoHV1WBffn8f
       AXIS_VERCEL_TEAM_ID: team_o4AYEAPceiqKe8Cn7B3LJhGG
@@ -37,7 +48,7 @@ jobs:
         with:
           node-version: 20.18.0
 
-      - name: Require independent release approval and both provider credentials
+      - name: Require explicit exact-main release intent and both provider credentials
         env:
           EDGEONE_API_TOKEN: ${{ secrets.EDGEONE_API_TOKEN }}
           VERCEL_API_TOKEN: ${{ secrets.VERCEL_API_TOKEN }}
@@ -49,11 +60,13 @@ jobs:
           test "$(git rev-parse HEAD)" = "$AXIS_RELEASE_SHA" || { echo '::error::The requested release is not the checked-out main'; exit 2; }
           test -n "${EDGEONE_API_TOKEN:-}" || { echo '::error::EDGEONE_API_TOKEN is missing'; exit 2; }
           test -n "${VERCEL_API_TOKEN:-}" || { echo '::error::VERCEL_API_TOKEN is missing; no production publishing'; exit 2; }
-          test -n "${AXIS_EDGEONE_ADMISSION_JSON:-}" || { echo '::error::AXIS_EDGEONE_ADMISSION_JSON is missing; no Production deploy'; exit 2; }
-          umask 077
-          printf '%s' "$AXIS_EDGEONE_ADMISSION_JSON" > "$RUNNER_TEMP/axis-release-admission.json"
-          echo "AXIS_EDGEONE_ADMISSION_FILE=$RUNNER_TEMP/axis-release-admission.json" >> "$GITHUB_ENV"
-          echo 'External exact-main acceptance provided (contents withheld).'
+          test "$GITHUB_SHA" = "$AXIS_RELEASE_SHA" || { echo "::error::Release event SHA differs from checked-out main"; exit 2; }
+          if test "$AXIS_RELEASE_MODE" = independent; then
+            test -n "${AXIS_EDGEONE_ADMISSION_JSON:-}" || { echo "::error::Independent certification requested but evidence is missing"; exit 2; }
+            umask 077
+            printf '%s' "$AXIS_EDGEONE_ADMISSION_JSON" > "$RUNNER_TEMP/axis-release-admission.json"
+            echo "AXIS_EDGEONE_ADMISSION_FILE=$RUNNER_TEMP/axis-release-admission.json" >> "$GITHUB_ENV"
+          fi
 
       - name: Build source-stamped canonical artifact
         shell: bash
@@ -61,6 +74,34 @@ jobs:
           set -euo pipefail
           GITHUB_SHA="$AXIS_RELEASE_SHA" node build-release.mjs
           node scripts/edgeone-prebuilt-verify.mjs
+
+      - name: Prepare prepublication and public-domain browser verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-save playwright-core@1.55.0 playwright@1.55.0
+          npx playwright install --with-deps webkit
+          CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$CHROME_BIN"
+          echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
+
+      - name: Exact local artifact Chromium and WebKit before any publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/axis-http.log" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/axis-build.json >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:4173/axis-build.json >/dev/null
+          AXIS_URL=http://127.0.0.1:4173 AXIS_ENGINE=chromium node scripts/axis-program-execution-browser.mjs
+          AXIS_URL=http://127.0.0.1:4173 AXIS_ENGINE=webkit node scripts/axis-program-execution-browser.mjs
+
+      - name: Record actual exact-main CI and local browser evidence
+        if: env.AXIS_RELEASE_MODE == 'automated'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/axis-opt-in-release-admission.mjs --record
 
       - name: Fail-closed approval and source checks — no deployment
         run: node scripts/axis-edgeone-fallback-release.mjs --check
@@ -89,16 +130,6 @@ jobs:
         env:
           EDGEONE_API_TOKEN: ${{ secrets.EDGEONE_API_TOKEN }}
         run: node scripts/axis-edgeone-fallback-release.mjs --publish
-
-      - name: Prepare real public-domain browser verification
-        shell: bash
-        run: |
-          set -euo pipefail
-          npm install --no-save playwright-core@1.55.0 playwright@1.55.0
-          npx playwright install --with-deps webkit
-          CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
-          test -n "$CHROME_BIN"
-          echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
 
       - name: Chromium full inherited practice and continuity on official domain
         env:
@@ -186,7 +217,7 @@ jobs:
           console.log('AXIS official Vercel + EdgeOne release verified · '+local.version+' · '+exact);
           NODE
 
-      - name: Delete independent approval material
+      - name: Delete temporary release admission material
         if: always()
         shell: bash
         run: |

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import {execFileSync,spawnSync} from 'node:child_process';
+import {verifyAutomatedAdmission} from './axis-opt-in-release-admission.mjs';
 
 const fail=(message)=>{throw new Error('[AXIS EdgeOne fallback] '+message)};
 const json=(file)=>JSON.parse(fs.readFileSync(file,'utf8'));
@@ -19,9 +20,13 @@ if(remote!==exact)fail('remote main is not the exact candidate; merge and re-cer
 const decision=json('governance/version-decision.json'),version=String(decision.release||'');
 if(!/^\d+\.\d+(?:\.\d+)?$/.test(version))fail('invalid Version Authority');
 const admissionPath=String(process.env.AXIS_EDGEONE_ADMISSION_FILE||'').trim();
-if(!admissionPath)fail('AXIS_EDGEONE_ADMISSION_FILE is required: signed-off exact merged-main acceptance evidence must be provided outside the git tree');
+if(!admissionPath)fail('AXIS_EDGEONE_ADMISSION_FILE is required: exact merged-main automation evidence or independent acceptance must be provided outside the git tree');
 if(!fs.existsSync(admissionPath))fail('no independent release admission for '+version+'; retain previous Production');
 const admission=json(admissionPath);
+if(process.env.AXIS_RELEASE_MODE==='automated'){
+ if(process.env.GITHUB_ACTIONS!=='true'||process.env.GITHUB_REF!=='refs/heads/main'||process.env.GITHUB_SHA!==exact)fail('Automated publication requires trusted exact-main GitHub Actions context');
+ verifyAutomatedAdmission(admission,exact,version,process.env.GITHUB_RUN_ID);
+}else{
 if(admission.schema!=='axis.release-admission.v1'||admission.version!==version||admission.sourceCommit!==exact||admission.approved!==true)fail('release admission does not certify this exact SHA');
 for(const key of ['exactHeadGate','chromium','pinnedWebKit','visual','accessibility','offlineEncounter','performance','mainMerged']){
  if(admission.gates?.[key]!==true)fail('admission gate not certified: '+key);
@@ -30,11 +35,12 @@ for(let i=1;i<=20;i++){
  const caseId='P'+String(i).padStart(2,'0');
  if(admission.acceptance?.[caseId]!=='pass')fail('P01–P20 acceptance not sealed: '+caseId);
 }
+}
 const manifest=json('axis-build.json');
 if(manifest.version!==version||manifest.baseVersion!==version||manifest.sourceCommit!==exact)fail('prebuilt release manifest is not stamped with the exact accepted version and commit');
 const prebuilt=spawnSync(process.execPath,['scripts/edgeone-prebuilt-verify.mjs'],{encoding:'utf8',env:{...process.env,AXIS_RELEASE_SHA:exact,GITHUB_SHA:exact}});
 if(prebuilt.status!==0)fail('EdgeOne prebuilt contract failed: '+(prebuilt.stderr||'').slice(0,600));
-console.log('[AXIS EdgeOne fallback] ACCEPTED · exact remote main '+exact+' · '+version+' · P01–P20 · pinned WebKit · approved admission · '+action);
+console.log('[AXIS EdgeOne fallback] ACCEPTED · exact remote main '+exact+' · '+version+' · '+(process.env.AXIS_RELEASE_MODE==='automated'?'automated CI + dual-browser, physical certification not claimed':'P01–P20 · independent admission')+' · '+action);
 if(action==='--check')process.exit(0);
 if(confirm!==exact)fail('AXIS_EDGEONE_CONFIRM_SHA must explicitly match admitted commit');
 // Preflight pins the account region; CLI auto-geolocation must never choose a different site.
