@@ -203,7 +203,7 @@ if (!isZeroSha(baseSha)) {
   if (candidateInfrastructureConfirmation) {
     const isInfrastructurePath = path => path.startsWith('.github/workflows/') ||
       path.startsWith('scripts/') || /^postbuild-.*-contract\.mjs$/.test(path) ||
-      ['AGENTS.md','DEPLOYMENT_POLICY.md','README.md','docs/CURRENT_RELEASE.md',
+      ['AGENTS.md','DEPLOYMENT_POLICY.md','README.md','docs/CURRENT_RELEASE.md','docs/CURRENT_WORK.md',
         'governance/version-decision.json','governance/release-request.json'].includes(path);
     if (!changedPaths.every(isInfrastructurePath)) fail('infrastructure confirmation cannot include product runtime changes');
     baseRelease = artifactVersion;

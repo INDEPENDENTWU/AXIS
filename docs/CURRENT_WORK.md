@@ -1,5 +1,10 @@
 # AXIS Current Work
 
+## 2026-12-04 · Opt-in production publication (PR #189)
+
+Main already contains product PR #188 at f7b8a869. This infrastructure change restores explicit one-time publication via the official dual-provider workflow while leaving ordinary merges deployment-free. Existing provider projects, credentials, public aliases and immutable 8.31 certificate are retained. Sequence 35 confirms 8.35 without changing product runtime. Physical certification remains separate; no seal claimed. Initial CI exposed fixed product-admission assertions and a missing handoff update; adapt same-version infrastructure checks and preserve all historical product assertions. New exact-head CI and actual provider readbacks are required. The first release request is included because the owner explicitly asked to publish 8.35. No production success claimed.
+
+
 AXIS 8.35 — Training Program candidate (PR #188). Governed target branch: `main`. Last independently certified runtime: AXIS 8.31, dddce5401e80087a7ccceb43ec466f1ad7abb505. Live 8.32 remains unsealed. 8.35 is not published or certified. Exact-head tests, main admission and provider parity required.
 
 governed target branch: `main`.
