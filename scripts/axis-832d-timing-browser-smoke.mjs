@@ -21,7 +21,7 @@ await page.addInitScript(()=>{
 });
 const json=(r,data)=>r.fulfill({status:200,contentType:'application/json',headers:{'cache-control':'no-store','access-control-allow-origin':'*'},body:JSON.stringify(data)});
 for(const [pattern,data] of [['**/api/ai-status**',{available:false}],['**/api/owner-config**',{ok:true}],['**/api/analyze**',{available:false}],['**/api/insight**',{available:false}],['**/api/cloud-status**',{cloud:{configured:false,enabled:false}}],['**/api/ai-capabilities**',{ai:{enabled:false,capabilities:{}}}]])await page.route(pattern,r=>json(r,data));
-const wait=()=>page.waitForFunction(()=>window.__AXIS_CORE_INTERACTIVE__===true&&window.__AXIS_RELEASE__==='8.32'&&window.__AXIS_832_PLAY_THIS__&&window.__AXIS_FLOW_RUNTIME__,undefined,{timeout:20000});
+const wait=()=>page.waitForFunction(()=>window.__AXIS_CORE_INTERACTIVE__===true&&window.__AXIS_RELEASE__==='8.35'&&window.__AXIS_832_PLAY_THIS__&&window.__AXIS_FLOW_RUNTIME__,undefined,{timeout:20000});
 const round=x=>Math.round(x*10)/10;
 const frame=()=>page.evaluate(()=>({width:innerWidth,height:innerHeight,lang:document.documentElement.lang,theme:document.documentElement.dataset.theme||null,colorScheme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',forcedColors:matchMedia('(forced-colors: active)').matches,shift:window.__AXIS_LAYOUT_MEASURE__?.available?Math.round(window.__AXIS_LAYOUT_MEASURE__.total*10000)/10000:null,shiftSupported:!!window.__AXIS_LAYOUT_MEASURE__?.available,shiftEvents:window.__AXIS_LAYOUT_MEASURE__?.count||0,horizontalOverflow:Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth),nav:performance.getEntriesByType('navigation')[0]&&{domContentLoadedMs:Math.round(performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd*10)/10,transferSize:performance.getEntriesByType('navigation')[0].transferSize}}));
 const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('axis_v60_state')||'{}'));
@@ -40,14 +40,16 @@ try{
  const preObjectTapVisual=await frame();
  const t1=performance.now();
  await (ENGINE==='webkit'?object.tap():object.click());
- await page.waitForFunction(()=>document.querySelector('#scanSheet')?.classList.contains('show')&&document.querySelector('#scanSheet')?.contains(document.activeElement),undefined,{timeout:5000});
+ await page.waitForFunction(()=>document.querySelector('#axisStrengthSheet')?.classList.contains('show')&&document.querySelector('#axisStrengthSheet')?.contains(document.activeElement),undefined,{timeout:5000});
  const postObjectTapVisual=await frame();
  const tapShift=preObjectTapVisual.shiftSupported&&postObjectTapVisual.shiftSupported?round(Math.max(0,postObjectTapVisual.shift-preObjectTapVisual.shift)):null;
  report.actions.objectEntry={elapsedMs:round(performance.now()-t1),intentionalActions:1,ownerInteractive:true,selected:await page.evaluate(()=>window.__AXIS_SELECTED_EQUIPMENT__?.()?.id),visual:postObjectTapVisual,layoutShiftBeforeTap:preObjectTapVisual.shift,layoutShiftAddedDuringHandoff:tapShift};
- if(tapShift!==null)assert.ok(tapShift<=0.05,'P20 Object-to-Recorder handoff caused unexpected layout shift '+tapShift);
+ if(tapShift!==null)assert.ok(tapShift<=0.05,'P20 Object-to-live practice handoff caused unexpected layout shift '+tapShift);
  assert.equal(report.actions.objectEntry.selected,'chest-row','P20 Object handoff canonical identity lost');
  assert.equal((await state()).active?.events?.length||0,0,'P20 Object entry fabricated an Encounter');
- await page.locator('#scanSheet [data-close="scanSheet"]').first().click();
+ await page.evaluate(()=>{window.confirm=()=>true});
+ await page.locator('#axisStrengthSheet [data-strength="abandon"]').click();
+ assert.equal(await page.evaluate(()=>localStorage.getItem('axis_play_strength_draft_v1')),null,'P20 practice canceled without historical side effects');
  await page.evaluate(()=>{localStorage.clear();localStorage.setItem('axis_v60_state',JSON.stringify({version:60,sessions:[],active:null,flows:[],flowRun:null,profile:{customEq:[],memories:[]},prefs:{scanSeconds:3}}));localStorage.setItem('axis_v8_meta',JSON.stringify({events:{},prefs:{}}))});
  await page.reload({waitUntil:'domcontentloaded'});await wait();
  const flow={schema:'axis.flow.v1',id:'axis832d-perf-flow',title:'Canonical latency check',steps:[{id:'first',objectRef:'chest-row'}]};

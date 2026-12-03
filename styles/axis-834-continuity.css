@@ -1,0 +1,126 @@
+/* AXIS Today / Continuity v1. No new global theme owner. */
+#axisContinuityToday[hidden]{display:none!important}
+.axisContinuityToday{margin:0 0 14px;padding:19px 18px 17px;border-radius:20px;
+ background:var(--s1);color:var(--text);border:1px solid var(--line2);
+ display:flex;flex-direction:column;gap:13px;min-width:0;box-sizing:border-box}
+.axisContinuityToday h2{font-size:clamp(22px,5.6vw,29px);line-height:1.26;letter-spacing:-.027em;
+ margin:0;font-weight:720;overflow-wrap:anywhere;color:var(--text)}
+.axisContinuityToday p{font-size:13px;color:var(--muted);line-height:1.55;margin:0}
+.axisContinuityKicker{font-size:11px;letter-spacing:.09em;color:var(--muted);font-weight:700}
+.axisContinuityKicker span{color:var(--accent)}
+.axisContinuityPlan{border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);
+ padding:3px 0}
+.axisContinuityPlanRow{display:grid;grid-template-columns:29px minmax(0,1fr);gap:9px;
+ align-items:center;min-height:42px;border-bottom:1px solid var(--line2)}
+.axisContinuityPlanRow:last-child{border-bottom:0}
+.axisContinuityPlanRow span{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.axisContinuityPlanRow b{font-size:14px;font-weight:590;overflow-wrap:anywhere}
+.axisContinuityToday button{border-radius:14px;min-height:48px;padding:11px 14px;
+ font-size:14px;font-weight:650;line-height:1.25;text-align:center;box-sizing:border-box}
+.axisContinuityToday button.axisContinuityPrimary{min-height:54px;
+ background:var(--text);color:var(--bg);border:1px solid var(--text)}
+.axisContinuityToday button.axisContinuityQuiet{background:transparent;color:var(--muted)}
+.axisContinuityAlternates{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.axisContinuityAlternates button{min-width:0;border:1px solid var(--line2);
+ background:var(--s2);color:var(--text)}
+.axisContinuityHint{border-radius:10px;padding:10px;background:var(--s2)}
+.axisContinuityProgress{height:5px;border-radius:999px;background:var(--line);
+ overflow:hidden}
+.axisContinuityProgress>i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.axisContinuityMeta{font-variant-numeric:tabular-nums}
+body.axisContinuityEnabled #idleHome .sessionLead{display:none!important}
+body.axisContinuityEnabled #idleHome .metricPair{margin-top:22px}
+body.axisContinuityRunActive #activeHome{display:none!important}
+body.axisContinuityRunActive #axisStrengthResume{display:none!important}
+.axisContinuityStageFacts{border-block:1px solid var(--line2);
+ padding:23px 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.axisContinuityStageFacts strong{font-size:36px;font-weight:680;letter-spacing:-.05em;
+ font-variant-numeric:tabular-nums;color:var(--text)}
+.axisContinuityStageFacts span{font-size:14px;font-weight:630;color:var(--text)}
+.axisContinuityStageFacts small{flex-basis:100%;font-size:12px;color:var(--muted)}
+.axisContinuityTransition{font-size:13px;color:var(--muted);line-height:1.5}
+.axisContinuityToday button:focus-visible,[data-continuity]:focus-visible{
+ outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:340px){.axisContinuityToday{padding:15px 13px}
+ .axisContinuityAlternates{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.axisContinuityToday *{transition:none!important;animation:none!important}}
+
+/* First-run: one clear decision, no Quick Recorder detour. */
+.axisContinuityStarters{display:grid;gap:8px;max-height:min(48dvh,380px);overflow:auto;overscroll-behavior:contain}
+.axisContinuityToday .axisContinuityStarter{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:13px 14px;min-height:66px;background:var(--s2);border:1px solid var(--line2);
+ border-radius:13px;text-align:left;color:var(--text)}
+.axisContinuityStarter span{display:flex;flex-direction:column;gap:5px;min-width:0}
+.axisContinuityStarter b{font-size:14px;font-weight:630;overflow-wrap:anywhere}
+.axisContinuityStarter small{font-size:11px;color:var(--muted);font-weight:450}
+.axisContinuityStarter i{font-size:12px;color:var(--accent);font-style:normal;font-weight:650;flex-shrink:0}
+#axisContinuitySearch{box-sizing:border-box;width:100%;min-height:46px;border:1px solid var(--line);
+ background:var(--s2);color:var(--text);padding:10px 13px;border-radius:11px;font-size:16px;outline-offset:2px}
+/* Timed mode reuses the strength execution surface. Inputs are distinct but
+ * never cause a second inner white tile in Light. */
+.axisTimedClock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+ margin:8px 0 14px;min-height:140px;border-radius:16px;background:var(--s2)}
+.axisTimedClock span{font-size:12px;color:var(--muted)}
+.axisTimedClock strong{font-size:clamp(38px,11vw,53px);font-variant-numeric:tabular-nums;
+ font-weight:690;letter-spacing:-.05em;color:var(--text)}
+.axisTimedNote{font-size:12px;color:var(--muted);line-height:1.5;margin:10px 0}
+.axisTimedReview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.axisTimedReview label{font-size:12px;line-height:1.45;color:var(--muted);display:flex;flex-direction:column;gap:8px}
+.axisTimedReview input,.axisTimedReview select{appearance:none;width:100%;box-sizing:border-box;border:1px solid var(--line);
+ background:var(--s2);color:var(--text);border-radius:12px;min-height:52px;font-size:16px;
+ padding:8px 11px;font-variant-numeric:tabular-nums}
+.axisTimedReview :is(input,select):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:340px){.axisTimedReview{grid-template-columns:1fr}}
+
+/* Training Program: in-place disclosure, no new card, theme or timer owner. */
+.axisProgramPreview{border-top:1px solid var(--line2);min-width:0;padding-top:4px}
+.axisProgramPreview summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 0;cursor:pointer;color:var(--text);list-style:none}
+.axisProgramPreview summary::-webkit-details-marker{display:none}
+.axisProgramPreview summary::after{content:"";flex:none;width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-inline:6px 3px}
+.axisProgramPreview[open] summary::after{transform:rotate(225deg)}
+.axisProgramPreview summary span{min-width:0;flex:1;display:grid;gap:5px}
+.axisProgramPreview summary strong{font-size:17px;line-height:1.3;font-weight:650;overflow-wrap:anywhere}
+.axisProgramPreview summary small,.axisProgramPreview small{color:var(--muted);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.axisProgramPreview summary:focus-visible,.axisProgramField select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.axisProgramBody{display:grid;gap:16px;padding:6px 0 2px;min-width:0}
+.axisProgramNotice{border-inline-start:2px solid var(--line2);padding-inline-start:10px}
+.axisProgramFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.axisProgramField{display:grid;gap:6px;min-width:0;color:var(--muted);font-size:12px}
+.axisProgramField select{width:100%;min-width:0;min-height:46px;border:1px solid var(--line2);background:var(--s2);color:var(--text);border-radius:10px;font:inherit;font-size:16px;padding:8px;box-sizing:border-box}
+.axisProgramStages{display:grid;gap:15px;min-width:0}
+.axisProgramStage h4{margin:0 0 5px;color:var(--muted);font-size:13px;font-weight:650;line-height:1.45}
+.axisProgramRow{border-top:1px solid var(--line2);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:4px 12px;align-items:baseline}
+.axisProgramRowName{font-size:14px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+.axisProgramTarget{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums;text-align:end;overflow-wrap:anywhere}
+.axisProgramRow small{grid-column:1/-1}
+@media(max-width:340px){.axisProgramFields{grid-template-columns:1fr}.axisProgramRow{grid-template-columns:minmax(0,1fr)}.axisProgramTarget{text-align:start}}
+
+.axisProgramStart{width:100%;min-height:48px;background:var(--s2);color:var(--text);border:1px solid var(--line2)}
+.axisProgramStart:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.axisProgramRunTarget{color:var(--muted);font-size:13px;line-height:1.55;padding:10px 0;border-bottom:1px solid var(--line2);overflow-wrap:anywhere}
+.axisProgramRunTarget strong{color:var(--text);font-weight:650}
+
+.axisProgramProgress{height:4px;background:var(--line2);border-radius:999px;overflow:hidden}
+.axisProgramProgress i{display:block;height:100%;background:var(--accent);border-radius:inherit}
+.axisProgramGuideCue{font-size:14px;color:var(--text);line-height:1.6;margin:8px 0 12px;overflow-wrap:anywhere}
+.axisProgramStart{white-space:normal;text-wrap:balance}
+.axisProgramStart.axisContinuityPrimary{min-height:52px}
+
+/* Program evidence: shared detail/report rows, existing theme and density. */
+.axisProgramHistory{min-width:0;margin:16px 0;padding:14px 0;border-top:1px solid var(--line2);color:var(--text)}
+.axisProgramHistory h3,.axisProgramHistory h4{font-size:13px;line-height:1.4;margin:0 0 8px;color:var(--muted);font-weight:650}
+.axisProgramHistoryHead{display:grid;gap:5px;font-size:14px;line-height:1.45}
+.axisProgramHistoryHead span,.axisProgramHistory p{font-size:12px;color:var(--muted);line-height:1.5}
+.axisProgramHistoryRows{margin-top:14px}
+.axisProgramHistoryMovement{border-top:1px solid var(--line2);padding:10px 0;min-width:0;break-inside:avoid}
+.axisProgramHistoryName,.axisProgramHistoryEntry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:baseline;gap:10px;line-height:1.5;font-size:13px;overflow-wrap:anywhere}
+.axisProgramHistoryName small,.axisProgramHistoryEntry span{color:var(--muted);font-size:12px}
+.axisProgramHistoryEntry{padding-top:7px;font-variant-numeric:tabular-nums}
+.axisProgramHistoryEntry b{font-weight:500;text-align:end}
+@media(max-width:340px){.axisProgramHistoryEntry{grid-template-columns:minmax(0,1fr)}.axisProgramHistoryEntry b{text-align:start}}
+@media print{.axisProgramHistory{color:#222;border-color:#ccc}.axisProgramHistory h3,.axisProgramHistory h4,.axisProgramHistory p,.axisProgramHistoryHead span,.axisProgramHistoryName small,.axisProgramHistoryEntry span{color:#555}.axisProgramHistoryMovement{border-color:#ddd}}
+
+.axisProgramEditor{display:grid;gap:12px;padding:12px 0;border-block:1px solid var(--line2);min-width:0}
+.axisProgramField input{box-sizing:border-box;min-width:0;width:100%;min-height:46px;border:1px solid var(--line2);background:var(--s2);color:var(--text);border-radius:10px;font:inherit;font-size:16px;padding:8px}
+.axisProgramField input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.axisProgramField input::placeholder{color:var(--muted);opacity:1}

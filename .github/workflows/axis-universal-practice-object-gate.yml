@@ -118,7 +118,7 @@ jobs:
         run: cat /tmp/axis-upo-chromium.log || true
 
   webkit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 46
     steps:
       - uses: actions/checkout@v4

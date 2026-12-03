@@ -21,7 +21,7 @@ try{
   }
   await page.route('**/axis-build.json*',r=>kind==='unavailable'
    ?r.fulfill({status:503,contentType:'text/plain',body:'offline'})
-   :r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:kind==='mismatch'?'8.31':'8.32',sourceCommit:source})}));
+   :r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:kind==='mismatch'?'8.31':'8.35',sourceCommit:source})}));
   await page.goto(BASE,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>Boolean(window.__AXIS_CORE_INTERACTIVE__),null,{timeout:20000});
   // Test the actual document language that the in-app diagnostic observes.

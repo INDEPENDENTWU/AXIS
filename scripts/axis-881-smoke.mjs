@@ -7,7 +7,7 @@ const BASE=process.env.AXIS_URL||'http://127.0.0.1:4173';
 const mod=ENGINE==='webkit'?await import('playwright'):await import('playwright-core');
 const launcher=ENGINE==='webkit'?mod.webkit:mod.chromium;
 const browser=await launcher.launch(ENGINE==='chromium'?{headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox']}:{headless:true});
-const context=await browser.newContext({viewport:{width:390,height:844},locale:'zh-CN'});
+const context=await browser.newContext({viewport:{width:390,height:844},locale:'zh-CN',hasTouch:ENGINE==='webkit',isMobile:ENGINE==='webkit'});
 const page=await context.newPage();
 const json=(r,obj)=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(obj)});
 for(const [pattern,obj] of [['**/api/ai-status**',{ok:true,enabled:false}],['**/api/owner-config**',{ok:true}],['**/api/analyze**',{ok:false,disabled:true}],['**/api/insight**',{ok:false,disabled:true}]])await page.route(pattern,r=>json(r,obj));
@@ -23,7 +23,7 @@ assert.equal(await page.locator('#startBtn').isVisible(),false,'legacy explicit 
 assert.ok(await page.locator('#quickRecordBtn').isVisible(),'Quick Record is not the ready-state entry');
 await page.locator('#quickRecordBtn').click();await page.waitForFunction(()=>document.querySelector('#quickRecordSheet')?.classList.contains('show')&&document.querySelector('#v8Recent [data-qid]'),undefined,{timeout:1600});
 await page.locator('#v8Recent [data-qid]:visible').first().click();await page.waitForFunction(()=>document.querySelector('#v8Sets .v8SetRow')&&document.querySelector('.v875PlanEntry'),undefined,{timeout:2400});
-await page.locator('.v875PlanEntry').click();await page.waitForFunction(()=>document.querySelector('#v875PlanSheet')?.classList.contains('show')&&document.querySelector('[data-v8712-mode="pyramid"]'),undefined,{timeout:1400});await page.locator('[data-v8712-mode="pyramid"]').click();await page.waitForTimeout(80);
+await page.waitForFunction(()=>typeof window.__AXIS_GROUP_PLAN_OPEN__==='function'&&typeof window.__AXIS_GROUP_PLAN_UPGRADE__==='function',undefined,{timeout:5000});const planEntry=page.locator('.v875PlanEntry');if(ENGINE==='webkit')await planEntry.tap();else await planEntry.click();await page.waitForFunction(()=>document.querySelector('#v875PlanSheet')?.classList.contains('show')&&document.querySelector('[data-v8712-mode="pyramid"]'),undefined,{timeout:5000});await page.locator('[data-v8712-mode="pyramid"]').click();await page.waitForTimeout(80);
 const weightTexts=await page.locator('.v881WeightChips button').allInnerTexts(),repTexts=await page.locator('.v881RepChips button').allInnerTexts();
 assert.deepEqual(weightTexts.map(x=>x.trim()),['0.5','1','1.25','2','2.5','5','7.5','10']);assert.deepEqual(repTexts.map(x=>x.trim()),['−1','−2','−3','−4','−5','−6']);assert.equal(await page.locator('.v881StepEditor small').count(),0);
 for(const input of await page.locator('.v881StepEditor input').all()){const d=await input.evaluate(el=>{const i=el.getBoundingClientRect(),p=el.closest('.v881StepEditor').getBoundingClientRect();return{delta:Math.abs((i.left+i.width/2)-(p.left+p.width/2)),align:getComputedStyle(el).textAlign}});assert.ok(d.delta<=1.5);assert.equal(d.align,'center')}

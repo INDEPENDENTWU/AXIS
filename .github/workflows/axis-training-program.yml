@@ -1,0 +1,70 @@
+name: AXIS Training Program Acceptance
+
+on:
+  pull_request:
+    branches: [main, feature/834-today-continuity-run]
+  push:
+    branches: [feature/187-training-program-foundation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: axis-training-program-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Program evidence and inherited execution tests
+        run: |
+          node --test tests/axis-program-edit.test.mjs tests/axis-program-history.test.mjs tests/axis-program-guide.test.mjs tests/axis-program-execution.test.mjs tests/axis-continuity-run.test.mjs tests/axis-training-program-candidate.test.mjs tests/axis-live-strength.test.mjs tests/axis-live-timed.test.mjs
+          node build-release.mjs
+  browser:
+    needs: source
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node build-release.mjs
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.55.1
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Serve the canonical build and verify full session and inherited flows
+        env:
+          AXIS_ENGINE: ${{ matrix.engine }}
+          AXIS_URL: http://127.0.0.1:4173
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/axis-program-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in 1 2 3 4 5; do
+            curl -fsS "$AXIS_URL/" >/dev/null && break
+            sleep 1
+          done
+          node scripts/axis-training-program-preview-browser.mjs
+          node scripts/axis-program-execution-browser.mjs
+          node scripts/axis-program-review-regression-browser.mjs
+          node scripts/axis-834-continuity-browser.mjs
+          node scripts/axis-834-first-use-timed-browser.mjs
+          node scripts/axis-833-preplay-browser-smoke.mjs
