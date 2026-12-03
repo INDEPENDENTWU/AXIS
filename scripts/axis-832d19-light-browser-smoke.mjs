@@ -31,7 +31,7 @@ try{
   }));
   await page.addInitScript(()=>localStorage.setItem('axis_ui_theme_v1','light'));
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:22000});
-  await page.waitForFunction(()=>window.__AXIS_CORE_INTERACTIVE__&&window.__AXIS_RELEASE__==='8.32',
+  await page.waitForFunction(()=>window.__AXIS_CORE_INTERACTIVE__&&window.__AXIS_RELEASE__==='8.35',
     null,{timeout:22000});
 
   // Test the real built CSS cascade: fixtures live INSIDE existing application

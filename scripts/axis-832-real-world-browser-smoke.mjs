@@ -22,7 +22,7 @@ try{
   localStorage.setItem('axis_v8_meta',JSON.stringify({events:{},prefs:{}}));
  },{now,legacy});
  await page.reload({waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.__AXIS_CORE_INTERACTIVE__===true&&window.__AXIS_RELEASE__==='8.32'&&!!window.__AXIS_831_PLAYABLE__&&!!window.__AXIS_FLOW_RUNTIME__,undefined,{timeout:18000});
+ await page.waitForFunction(()=>window.__AXIS_CORE_INTERACTIVE__===true&&window.__AXIS_RELEASE__==='8.35'&&!!window.__AXIS_831_PLAYABLE__&&!!window.__AXIS_FLOW_RUNTIME__,undefined,{timeout:18000});
  const old=JSON.stringify((await snapshot()).sessions[0].events[0]);
  await context.setOffline(true);
  assert.equal(await page.evaluate(()=>navigator.onLine),false,'P13 browser is not actually offline');

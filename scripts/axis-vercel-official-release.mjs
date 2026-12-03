@@ -11,7 +11,7 @@ const alias='https://axis-five-puce.vercel.app';
 const results='/tmp/axis-vercel-official-result.json';
 const manifest=JSON.parse(fs.readFileSync('axis-build.json','utf8'));
 if(!/^[a-f0-9]{40}$/i.test(sha)||manifest.sourceCommit!==sha)fatal('local manifest must match exact merged-main SHA');
-if(manifest.version!==manifest.baseVersion||manifest.version!=='8.32')fatal('8.32 exact release identity required');
+if(manifest.version!==manifest.baseVersion||manifest.version!=='8.35')fatal('8.35 exact release identity required');
 if(!Number.isSafeInteger(repoId)||repoId<=0)fatal('GitHub repository id missing');
 const head=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 if(head!==sha)fatal('HEAD mismatch');

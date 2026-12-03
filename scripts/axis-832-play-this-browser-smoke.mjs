@@ -8,7 +8,7 @@ page.on('pageerror',e=>errors.push(String(e.stack||e)));
 const tap=async loc=>ENGINE==='webkit'?loc.tap():loc.click();
 const respond=(r,data)=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data),headers:{'cache-control':'no-store','access-control-allow-origin':'*'}});
 for(const [pattern,data] of [['**/api/ai-status**',{available:false}],['**/api/owner-config**',{ok:true}],['**/api/analyze**',{available:false}],['**/api/insight**',{available:false}],['**/api/cloud-status**',{cloud:{configured:false,enabled:false}}],['**/api/ai-capabilities**',{ai:{enabled:false,capabilities:{}}}]])await page.route(pattern,r=>respond(r,data));
-const wait=()=>page.waitForFunction(()=>window.__AXIS_CORE_INTERACTIVE__===true&&window.__AXIS_RELEASE__==='8.32'&&window.__AXIS_832_PLAY_THIS__&&window.__AXIS_831_PLAYABLE__&&window.__AXIS_QUICK_RECORD__,undefined,{timeout:20000});
+const wait=()=>page.waitForFunction(()=>window.__AXIS_CORE_INTERACTIVE__===true&&window.__AXIS_RELEASE__==='8.35'&&window.__AXIS_832_PLAY_THIS__&&window.__AXIS_831_PLAYABLE__&&window.__AXIS_QUICK_RECORD__,undefined,{timeout:20000});
 const initial=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('axis_v60_state')||'{}'));
 try{
  await page.goto(BASE,{waitUntil:'domcontentloaded',timeout:18000});

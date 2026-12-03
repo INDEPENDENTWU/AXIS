@@ -1,5 +1,10 @@
 # AXIS Engineering Handoff
 
+AXIS 8.35 — Training Program candidate (PR #188). Governed target branch: `main`. Last independently certified runtime: AXIS 8.31, dddce5401e80087a7ccceb43ec466f1ad7abb505. Live 8.32 remains unsealed. 8.35 is not published or certified. Exact-head tests, main admission and provider parity required.
+
+governed target branch: `main`.
+
+
 ## Active handoff — AXIS Today / Live / Continuity (2026-11-11)
 
 - **Source & scope**: [Draft PR #184](https://github.com/INDEPENDENTWU/AXIS/pull/184), `feature/834-today-continuity-run`. Current branch combines P2 strength confirmed sets with `lib/axis-continuity-run.mjs`, `runtime/axis-today-continuity.js` and `scripts/prepare-834-today-continuity.mjs`: historical completed-session → Today next step; short/full; same-sheet per-Object progression; canonical finish. Added `lib/axis-live-timed.mjs` and `runtime/axis-live-timed.js`: cardio timer, paused/reloaded state, explicit actual duration/effort confirmation, direct canonical save, with no new Encounter writer.

@@ -1,8 +1,11 @@
 # AXIS
 
+AXIS 8.35 — Training Program candidate (PR #188). Governed target branch: `main`. Last independently certified runtime: AXIS 8.31, dddce5401e80087a7ccceb43ec466f1ad7abb505. Live 8.32 remains unsealed. 8.35 is not published or certified. Exact-head tests, main admission and provider parity required.
+
+
 Local-first practice software built around what actually happened.
 
-**Current release: 8.32** · **unmerged product candidate** (PR #174); **8.31 remains Production-sealed** · [Open AXIS](https://axis.juele.fun) · [Engineering handoff](docs/HANDOFF.md).
+**Current release: 8.35** · **unmerged product candidate** (PR #188); **8.31 remains Production-sealed** · [Open AXIS](https://axis.juele.fun) · [Engineering handoff](docs/HANDOFF.md).
 
 ## AXIS 8.32 — Local PLAY THIS (candidate only)
 

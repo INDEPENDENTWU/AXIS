@@ -1,5 +1,11 @@
 # AXIS Current Work
 
+AXIS 8.35 — Training Program candidate (PR #188). Governed target branch: `main`. Last independently certified runtime: AXIS 8.31, dddce5401e80087a7ccceb43ec466f1ad7abb505. Live 8.32 remains unsealed. 8.35 is not published or certified. Exact-head tests, main admission and provider parity required.
+
+governed target branch: `main`.
+Delivery branch: `feature/187-training-program-foundation`.
+
+
 ## Active AXIS product stage — Today / Live / Continuity, first-use and mixed-mode (2026-11-11)
 
 - **Actual executable development**: Draft PR [#184](https://github.com/INDEPENDENTWU/AXIS/pull/184), branch `feature/834-today-continuity-run`. The first 8.34-labelled Today vertical slice passed its exact source, Chromium and WebKit 3/3 at `4b4f150a2e582b7eaf5cebb2feec6ae9fce840fa`. New work extends that source with first-use **direct** Object selection (no retrospective Record), and a bounded `cardio` timed experience that uses the **same PLAY THIS sheet**, explicit pause/resume/review of actual duration + perceived effort, and the original `axis821CommitEncounter` as the sole factual writer. The mixed completion engine includes strength sets and real cardio minutes, never fake sets for timed exercises. Dual-browser exact-head tests are in progress; do not infer success from prior 3/3.
