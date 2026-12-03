@@ -187,6 +187,27 @@ if (!isZeroSha(baseSha)) {
   if (sealReconciliation) {
     baseRelease = artifactVersion;
   }
+  // Raw project-state is the last sealed snapshot, not the already merged
+  // candidate build. Its matching release document + previous audited
+  // decision establish the base for an infrastructure-only confirmation.
+  const candidateInfrastructureConfirmation =
+    decision.decision === 'confirm' &&
+    decision.change_class === 'infrastructure' &&
+    decision.release === artifactVersion &&
+    decision.base_release === artifactVersion &&
+    baseDecision?.release === artifactVersion &&
+    baseReleaseTitle === artifactVersion &&
+    ['bump','confirm'].includes(baseDecision?.decision) &&
+    rawBaseRelease !== artifactVersion &&
+    compareVersions(artifactVersion, rawBaseRelease) > 0;
+  if (candidateInfrastructureConfirmation) {
+    const isInfrastructurePath = path => path.startsWith('.github/workflows/') ||
+      path.startsWith('scripts/') || /^postbuild-.*-contract\.mjs$/.test(path) ||
+      ['AGENTS.md','DEPLOYMENT_POLICY.md','README.md','docs/CURRENT_RELEASE.md',
+        'governance/version-decision.json','governance/release-request.json'].includes(path);
+    if (!changedPaths.every(isInfrastructurePath)) fail('infrastructure confirmation cannot include product runtime changes');
+    baseRelease = artifactVersion;
+  }
 
   if (decision.base_release !== baseRelease) {
     fail(`decision base_release ${decision.base_release} must equal base branch release ${baseRelease}`);
