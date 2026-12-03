@@ -44,5 +44,11 @@ for(const f of [...fs.readdirSync('.').filter(n=>n.startsWith('postbuild-')&&n.e
  s=s.replaceAll("window.__AXIS_RELEASE__==='8.31'","window.__AXIS_RELEASE__==='8.35'");
  write(f,s);
 }
+// Exact base build may still legitimately be 8.32. Retain it in the
+// ordered historical allowlist; do not weaken the architecture/hash checks.
+{
+ const f='scripts/axis-813-build-parity.mjs';
+ one(f,"'8.30','8.31','8.35'];","'8.30','8.31','8.32','8.35'];");
+}
 if(count<3)fail('current release gate update coverage suspiciously small '+count);
 console.log('[AXIS 8.35 release] 8.31 → 8.35 · '+count+' mutable current-release assertions updated; all immutable production proofs retained');
