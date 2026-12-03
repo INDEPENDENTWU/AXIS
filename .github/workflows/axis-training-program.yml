@@ -66,3 +66,4 @@ jobs:
           node scripts/axis-program-execution-browser.mjs
           node scripts/axis-834-continuity-browser.mjs
           node scripts/axis-834-first-use-timed-browser.mjs
+          node scripts/axis-833-preplay-browser-smoke.mjs
