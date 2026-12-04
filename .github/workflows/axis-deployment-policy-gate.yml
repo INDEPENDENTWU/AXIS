@@ -5,6 +5,10 @@ on:
     paths:
       - 'vercel.json'
       - 'scripts/verify-vercel-deployment-policy.mjs'
+      - 'scripts/axis-opt-in-release-admission.mjs'
+      - 'scripts/axis-dual-provider-preflight.mjs'
+      - 'governance/release-request.json'
+      - 'DEPLOYMENT_POLICY.md'
       - 'scripts/prepare-release-test-contract.mjs'
       - '.github/workflows/axis-public-production-alias-gate.yml'
       - '.github/workflows/axis-production-deployment-gate.yml'
@@ -19,16 +23,7 @@ on:
       - 'scripts/axis-vercel-official-release.mjs'
       - 'docs/DEPLOYMENT_POLICY.md'
   push:
-    branches:
-      - main
-    paths:
-      - 'vercel.json'
-      - 'scripts/verify-vercel-deployment-policy.mjs'
-      - 'scripts/prepare-release-test-contract.mjs'
-      - '.github/workflows/axis-public-production-alias-gate.yml'
-      - '.github/workflows/axis-production-deployment-gate.yml'
-      - '.github/workflows/axis-deployment-policy-gate.yml'
-      - 'docs/DEPLOYMENT_POLICY.md'
+    branches: [main]
 
 jobs:
   deployment-policy:

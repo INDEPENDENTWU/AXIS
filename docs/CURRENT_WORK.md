@@ -2,7 +2,7 @@
 
 ## 2026-12-04 · Release admission and maintenance isolation
 
-PR #190 merged as `843994023a84a1602f7a674d2bfb1b27ae9bd905`. Run 47354834833 passed selected EdgeOne credential presence, canonical build, local Chromium and WebKit; 33 exact-main quality gates passed. It stopped only because Branch hygiene was cancelled by its shared concurrency group. Remove this maintenance workflow from release admission; keep all 33 actual product gates mandatory. Regression tests cover cancelled/failed maintenance, failed/cancelled/skipped/timed-out real checks, stale SHA and wrong event. Ensure Universal Practice Object runs on main even for later manual release. Sequence 37 confirms 8.35 and explicitly retries EdgeOne publication. No provider mutation or physical seal is claimed yet.
+PR #190 merged as `843994023a84a1602f7a674d2bfb1b27ae9bd905`. Run 47354834833 passed selected EdgeOne credential presence, canonical build, local Chromium and WebKit; 33 exact-main quality gates passed. It stopped only because Branch hygiene was cancelled by its shared concurrency group. Remove this maintenance workflow from release admission; keep all 33 actual product gates mandatory. Regression tests cover cancelled/failed maintenance, failed/cancelled/skipped/timed-out real checks, stale SHA and wrong event. Ensure Universal Practice Object and Deployment Policy run on every main push even for later manual release; Deployment Policy now also triggers on admission and provider preflight changes on PRs, with regression assertions against path-filter omissions. Sequence 37 confirms 8.35 and explicitly retries EdgeOne publication. No provider mutation or physical seal is claimed yet.
 
 ## 2026-12-04 · EdgeOne independent publication
 

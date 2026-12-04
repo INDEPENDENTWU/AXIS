@@ -50,4 +50,8 @@ if(workflow.indexOf('axis-opt-in-release-admission.mjs --record')>start)fail('au
 execFileSync(process.execPath,['scripts/axis-opt-in-release-admission.mjs','--self-test'],{stdio:'inherit',timeout:15000});
 for(const marker of ['release_target:', 'AXIS_RELEASE_TARGET=$target', "if: env.AXIS_RELEASE_TARGET == 'dual'", "provider.target!==target"]){if(!workflow.includes(marker))fail('explicit provider scope missing '+marker);}
 if((workflow.match(/if: env\.AXIS_RELEASE_TARGET == 'dual'/g)||[]).length!==3)fail('Vercel mutation and both browser jobs must require dual scope');
+for(const path of ['.github/workflows/axis-deployment-policy-gate.yml','.github/workflows/axis-universal-practice-object-gate.yml']){
+ const source=fs.readFileSync(path,'utf8');
+ if(!/^  push:\n    branches: \[main\]\n(?:\s*\n)?(?:permissions:|jobs:)/m.test(source))fail('required exact-main gate must run for every main push: '+path);
+}
 console.log('[AXIS deployment policy] PASS · ordinary pushes do not publish · explicit exact-main dual-provider opt-in');
