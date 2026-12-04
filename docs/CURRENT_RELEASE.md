@@ -1,8 +1,8 @@
 # Current Release — AXIS 8.35
 
-AXIS 8.35 — Training Program candidate (PR #188). Governed target branch: `main`. Last independently certified runtime: AXIS 8.31, dddce5401e80087a7ccceb43ec466f1ad7abb505. Live 8.32 remains unsealed. 8.35 is not published or certified. Exact-head tests, main admission and provider parity required.
+AXIS 8.35 — Training Program candidate (PR #188). Governed target branch: `main`. Last independently certified runtime: AXIS 8.31, dddce5401e80087a7ccceb43ec466f1ad7abb505. Live 8.32 remains unsealed. 8.35 was merged in PR #188; publication and independent certification must be verified separately. Exact-head tests, main admission and provider parity required.
 
-Immutable current Production authority: runtime seal baseline, not a self-referential requirement. No 8.35 exact product/runtime SHA, production certification or Governance Seal is claimed. Decision sequence 34, base governed release 8.31, product-runtime bump.
+Immutable current Production authority: runtime seal baseline, not a self-referential requirement. No 8.35 exact product/runtime SHA, production certification or Governance Seal is claimed. Product admission decision sequence 34 (8.31 → 8.35); subsequent infrastructure confirmation retains the 8.35 build version and does not certify Production.
 
 ## Historical 8.32 candidate record
 

@@ -23,13 +23,16 @@ try{
  await page.waitForFunction(()=>document.querySelector('#v87Now.axis821ActiveStage.show')&&document.querySelector('#axis8251InlineSetMorphStyle'),undefined,{timeout:6000});
  const before=await page.evaluate(()=>{const host=document.querySelector('#v87Now'),progress=document.querySelector('#axis821StageProgressText');return{h:host.getBoundingClientRect().height,progress:progress?.textContent?.trim(),progressRect:progress?.getBoundingClientRect().toJSON?.()||null,oldDisplay:getComputedStyle(document.querySelector('#axis825SetLock')||document.body).display}});
  assert.equal(before.progress,'第 1 / 4 组');
- await page.locator('#v87Primary').click();
- await page.waitForFunction(()=>document.querySelector('.axis821StageFact')?.classList.contains('axis8251-locking'),undefined,{timeout:1500});
- const proof=await page.evaluate(()=>{
+ // Observe transient feedback before activating the actual visible control. A
+ // 660ms animation may finish before WebKit's input action acknowledgement.
+ const capture=page.waitForFunction(()=>{
+  if(!document.querySelector('.axis821StageFact')?.classList.contains('axis8251-locking'))return false;
   const host=document.querySelector('#v87Now'),fact=host.querySelector('.axis821StageFact'),progress=host.querySelector('#axis821StageProgressText'),moment=fact.querySelector('.axis8251SetMoment'),clock=host.querySelector('.axis821StageClock'),primary=host.querySelector('#v87Primary'),toggle=host.querySelector('#v87Toggle'),old=document.querySelector('#axis825SetLock'),scan=document.querySelector('#scanBtn'),quick=document.querySelector('#quickRecordBtn'),meta=JSON.parse(localStorage.getItem('axis_v8_meta')||'{}'),rect=e=>{const r=e.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
   const hostRect=rect(host),scanRect=scan?rect(scan):null,quickRect=quick?rect(quick):null,dockTop=scanRect&&quickRect?Math.min(scanRect.top,quickRect.top):null;
   return{hostH:hostRect.height,stageDockGap:dockTop==null?null:dockTop-hostRect.bottom,progressText:progress?.textContent?.trim(),progress:rect(progress),fact:rect(fact),clock:rect(clock),primary:rect(primary),toggle:rect(toggle),progressDisplay:getComputedStyle(progress).display,progressVisibility:getComputedStyle(progress).visibility,progressOpacity:Number(getComputedStyle(progress).opacity),momentDisplay:moment?getComputedStyle(moment).display:'none',factMinHeight:getComputedStyle(fact).minHeight,factAnim:getComputedStyle(fact,'::after').animationName,nodeAnim:getComputedStyle(progress,'::before').animationName,oldDisplay:old?getComputedStyle(old).display:'none',completed:meta.events?.['8251-e1']?.activity?.completedSets,style:document.querySelector('#axis8251InlineSetMorphStyle')?.textContent||'',overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
- });
+ },undefined,{timeout:5000,polling:16});
+ const [captured]=await Promise.all([capture,ENGINE==='webkit'?page.locator('#v87Primary').tap():page.locator('#v87Primary').click()]);
+ const proof=await captured.jsonValue();await captured.dispose();
  assert.equal(proof.completed,1,'factual completedSets must increment exactly once');
  assert.equal(proof.progressText,'第 2 / 4 组','next-set truth must remain visible during feedback');
  assert.notEqual(proof.progressDisplay,'none');assert.notEqual(proof.progressVisibility,'hidden');assert.ok(proof.progressOpacity>.9,'progress truth faded out');

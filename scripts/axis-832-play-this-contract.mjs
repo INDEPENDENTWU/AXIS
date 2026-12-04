@@ -52,7 +52,8 @@ assert.ok(read('scripts/axis-832-local-gate.sh').includes('axis-832-real-world-b
 assert.ok(preparation.includes("bridge.dispatch(spec,attemptId,cmd).status==='accepted'"),'must respect existing owner acknowledgement');
 assert.ok(quality.includes('One visual hierarchy'),'presentation quality contract lost');
 const version=JSON.parse(read('governance/version-decision.json'));
-assert.deepEqual([version.sequence,version.base_release,version.release,version.decision,version.change_class],[34,'8.31','8.35','bump','product-runtime']);
+if(Number.isInteger(version.sequence)&&version.sequence>=35)assert.deepEqual([version.base_release,version.release,version.decision,version.change_class],['8.35','8.35','confirm','infrastructure']);
+else assert.deepEqual([version.sequence,version.base_release,version.release,version.decision,version.change_class],[34,'8.31','8.35','bump','product-runtime']);
 const regression=read('scripts/prepare-832-inherited-regressions.mjs');
 for(const token of ['axis-826-active-continuity-smoke.mjs','axis-882-smoke.mjs','lat-pulldown','foreignStatus'])assert.ok(regression.includes(token),'8.35 inherited regression adapter missing '+token);
 console.log('[AXIS 8.35 source contract] PASS · pure source compiler reuse · one app presentation owner · local user action and no second factual writer');

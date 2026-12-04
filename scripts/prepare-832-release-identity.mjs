@@ -35,7 +35,7 @@ for(const f of [...fs.readdirSync('.').filter(n=>n.startsWith('postbuild-')&&n.e
  src=src.replace(a,"if(!['8.31','8.35'].includes(m.version)||m.baseVersion!==m.version||m.architecture!=='canonical-single-runtime')");
  const b="if(!productDecision&&!sealedDecision)fail";
  if(!src.includes(b))fail('8.31 inherited decision drift');
- src=src.replace(b,"const nextDecision=d.sequence===34&&d.base_release==='8.31'&&d.release==='8.35'&&d.decision==='bump'&&d.change_class==='product-runtime';\nif(!productDecision&&!sealedDecision&&!nextDecision)fail");
+ src=src.replace(b,"const nextDecision=((d.sequence===34&&d.base_release==='8.31'&&d.release==='8.35'&&d.decision==='bump'&&d.change_class==='product-runtime')||(d.sequence>=35&&Number.isInteger(d.sequence)&&d.base_release==='8.35'&&d.release==='8.35'&&d.decision==='confirm'&&d.change_class==='infrastructure'));\nif(!productDecision&&!sealedDecision&&!nextDecision)fail");
  write(f,src);
 }
 {

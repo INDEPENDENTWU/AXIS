@@ -2,7 +2,7 @@ import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8'),fail=m=>{throw Error('[AXIS 8.35 postbuild] '+m)};
 const manifest=JSON.parse(read('axis-build.json')),runtime=read('axis-core.js'),css=read('axis-style.css'),d=JSON.parse(read('governance/version-decision.json'));
 if(manifest.version!=='8.35'||manifest.baseVersion!=='8.35'||manifest.architecture!=='canonical-single-runtime')fail('8.35 candidate identity missing');
-if(d.sequence!==34||d.base_release!=='8.31'||d.release!=='8.35'||d.decision!=='bump'||d.change_class!=='product-runtime')fail('candidate release decision missing');
+if(!(d.sequence>=35&&Number.isInteger(d.sequence)&&d.base_release==='8.35'&&d.release==='8.35'&&d.decision==='confirm'&&d.change_class==='infrastructure')&&(d.sequence!==34||d.base_release!=='8.31'||d.release!=='8.35'||d.decision!=='bump'||d.change_class!=='product-runtime'))fail('candidate release decision missing');
 for(const t of ['__AXIS_831_PLAYABLE__','axis832StartFlow','axis832StartObject','axis832Compile','compilePlayableSpec','axis832Pending','axis832ObjectGo'])if(!runtime.includes(t))fail('assembled runtime missing '+t);
 if(!css.includes('.axis832ObjectGo'))fail('assembled theme geometry missing');
 const source=read('scripts/prepare-832-play-this-integration.mjs');
