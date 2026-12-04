@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "authority": "governance-audit-only",
-  "sequence": 35,
+  "sequence": 36,
   "base_release": "8.35",
   "release": "8.35",
   "decision": "confirm",
   "change_class": "infrastructure",
-  "summary": "Restore explicit opt-in automated dual-provider publication with exact-main CI and prepublication dual-browser checks; independent physical certification remains separate. No runtime version change."
+  "summary": "Explicit EdgeOne-only publication option with independently verified existing project, retain strict dual publication option, include path-filtered universal gate on release requests; no product version change."
 }
