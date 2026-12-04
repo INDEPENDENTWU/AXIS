@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
+import {REQUIRED_MAIN_GATES} from './axis-opt-in-release-admission.mjs';
 
 const fail=(message)=>{throw new Error('[AXIS deployment policy] '+message)};
 const config=JSON.parse(fs.readFileSync('vercel.json','utf8'));
@@ -50,8 +51,16 @@ if(workflow.indexOf('axis-opt-in-release-admission.mjs --record')>start)fail('au
 execFileSync(process.execPath,['scripts/axis-opt-in-release-admission.mjs','--self-test'],{stdio:'inherit',timeout:15000});
 for(const marker of ['release_target:', 'AXIS_RELEASE_TARGET=$target', "if: env.AXIS_RELEASE_TARGET == 'dual'", "provider.target!==target"]){if(!workflow.includes(marker))fail('explicit provider scope missing '+marker);}
 if((workflow.match(/if: env\.AXIS_RELEASE_TARGET == 'dual'/g)||[]).length!==3)fail('Vercel mutation and both browser jobs must require dual scope');
-for(const path of ['.github/workflows/axis-deployment-policy-gate.yml','.github/workflows/axis-universal-practice-object-gate.yml']){
- const source=fs.readFileSync(path,'utf8');
- if(!/^  push:\n    branches: \[main\]\n(?:\s*\n)?(?:permissions:|jobs:)/m.test(source))fail('required exact-main gate must run for every main push: '+path);
+// A required workflow must exist exactly once and run on every main push.
+const workflowSources=fs.readdirSync('.github/workflows').filter(n=>/\.ya?ml$/.test(n)).map(n=>{
+ const path='.github/workflows/'+n,source=fs.readFileSync(path,'utf8');
+ return {path,source,name:source.match(/^name:\s*(.+)$/m)?.[1]?.trim()};
+});
+for(const name of REQUIRED_MAIN_GATES){
+ const matches=workflowSources.filter(w=>w.name===name);
+ if(matches.length!==1)fail('required gate missing or duplicated: '+name);
+ const {path,source}=matches[0];
+ const push=source.match(/^  push:[ \t]*\n([\s\S]*?)(?=^  [\w-]+:|^\S|$(?![\s\S]))/m)?.[1]||'';
+ if(!/^    branches:\s*\[\s*main(?:\s*,|\s*\])/m.test(push)||/^    (?:paths|paths-ignore|branches-ignore|tags|tags-ignore):/m.test(push))fail('required exact-main gate must run for every main push: '+path);
 }
 console.log('[AXIS deployment policy] PASS · ordinary pushes do not publish · explicit exact-main dual-provider opt-in');

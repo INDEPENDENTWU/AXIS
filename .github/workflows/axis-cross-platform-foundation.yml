@@ -33,34 +33,6 @@ on:
       - '.github/workflows/axis-cross-platform-foundation.yml'
   push:
     branches: [main]
-    paths:
-      - 'docs/DOMAIN_CONTRACT.md'
-      - 'docs/DATA_CONTRACT.md'
-      - 'docs/PLATFORM_CONTRACT.md'
-      - 'docs/IOS_ARCHITECTURE.md'
-      - 'docs/AI_DEVELOPMENT_PROTOCOL.md'
-      - 'docs/RELEASE_PROCESS.md'
-      - 'docs/MIGRATION_POLICY.md'
-      - 'docs/INCIDENT_POLICY.md'
-      - 'docs/NATIVE_FOUNDATION_CHECKLIST.md'
-      - 'docs/CURRENT_WORK.md'
-      - 'docs/decisions/**'
-      - 'shared/contracts/**'
-      - 'shared/fixtures/**'
-      - 'lib/axis-metric-schema.mjs'
-      - 'lib/axis-object-capabilities.mjs'
-      - 'lib/axis-flow.mjs'
-      - 'prepare-819-postcommit-lifecycle.mjs'
-      - 'prepare-821-flow-runtime.mjs'
-      - 'prepare-821-object-capability-convergence.mjs'
-      - 'scripts/axis-819-metric-schema-contract.mjs'
-      - 'scripts/axis-821-object-capability-matrix-contract.mjs'
-      - 'scripts/axis-821-flow-contract.mjs'
-      - 'scripts/axis-821-flow-runtime-contract.mjs'
-      - 'scripts/axis-schema-fixture-seal.mjs'
-      - 'scripts/axis-cross-platform-foundation-contract.mjs'
-      - 'scripts/axis-native-foundation-seal.mjs'
-      - '.github/workflows/axis-cross-platform-foundation.yml'
 
 permissions:
   contents: read
