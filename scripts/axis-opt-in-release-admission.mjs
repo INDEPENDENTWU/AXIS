@@ -1,6 +1,9 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
+// Only source-specific product, artifact and deployment-policy quality gates.
+// Branch hygiene is a destructive-ref maintenance workflow with push/PR-close
+// triggers and shared cancellation. Its result is never product evidence.
 export const REQUIRED_MAIN_GATES = Object.freeze([
   "AXIS 8.27 Reality Route Gate",
   "AXIS Object Metric Override Gate",
@@ -20,7 +23,6 @@ export const REQUIRED_MAIN_GATES = Object.freeze([
   "AXIS Report PDF Export Gate",
   "AXIS Runtime Gate",
   "AXIS Custom Domain Production Gate",
-  "Branch hygiene",
   "AXIS 8.28 Practice Loop Gate",
   "AXIS Report Range Truth Gate",
   "AXIS Flow Step Recording Intent Gate",
@@ -59,14 +61,27 @@ export function verifyAutomatedAdmission(record,sha,version,runId){
 if(process.argv[2]==='--self-test'){
  const sha='a'.repeat(40);
  const runs=REQUIRED_MAIN_GATES.map((name,i)=>({name,id:i+1,head_sha:sha,event:'push',head_branch:'main',status:'completed',conclusion:'success',run_attempt:1}));
+ assert.equal(REQUIRED_MAIN_GATES.length,33);
+ assert.equal(new Set(REQUIRED_MAIN_GATES).size,33);
+ assert.ok(!REQUIRED_MAIN_GATES.includes('Branch hygiene'));
  const mainRuns=selectMainRuns(runs,sha);
  const record={schema:'axis.release-automation.v1',sourceCommit:sha,version:'8.35',workflowRunId:'1',physicalCertification:false,prepublishChromium:true,prepublishWebKit:true,mainRuns};
  verifyAutomatedAdmission(record,sha,'8.35','1');
+ // A cancelled maintenance workflow must not veto a verified release.
+ for(const conclusion of ['cancelled','failure','success']){
+  const hygiene={...runs[0],name:'Branch hygiene',id:999,conclusion};
+  verifyAutomatedAdmission({...record,mainRuns:selectMainRuns([...runs,hygiene],sha)},sha,'8.35','1');
+ }
+ for(const conclusion of ['cancelled','failure','skipped','timed_out']){
+  assert.throws(()=>verifyAutomatedAdmission({...record,mainRuns:selectMainRuns([...runs,{...runs[0],run_attempt:2,conclusion}],sha)},sha,'8.35','1'));
+ }
+ assert.throws(()=>verifyAutomatedAdmission({...record,mainRuns:selectMainRuns(runs.map(r=>({...r,head_sha:'b'.repeat(40)})),sha)},sha,'8.35','1'));
+ assert.throws(()=>verifyAutomatedAdmission({...record,mainRuns:selectMainRuns(runs.map(r=>({...r,event:'pull_request'})),sha)},sha,'8.35','1'));
  assert.throws(()=>verifyAutomatedAdmission({...record,mainRuns:selectMainRuns(runs.slice(1),sha)},sha,'8.35','1'));
  assert.throws(()=>verifyAutomatedAdmission({...record,mainRuns:selectMainRuns([...runs,{...runs[0],run_attempt:2,conclusion:'failure'}],sha)},sha,'8.35','1'));
  assert.throws(()=>verifyAutomatedAdmission(record,'b'.repeat(40),'8.35','1'));
  assert.throws(()=>verifyAutomatedAdmission({...record,physicalCertification:true},sha,'8.35','1'));
- console.log('Opt-in release admission self-test passed');
+ console.log('Opt-in release admission self-test passed: all 33 required gates fail closed; branch maintenance excluded');
 }else if(process.argv[2]==='--record'){
  const sha=process.env.AXIS_RELEASE_SHA,token=process.env.GITHUB_TOKEN;
  const version=JSON.parse(fs.readFileSync('axis-build.json','utf8')).version;

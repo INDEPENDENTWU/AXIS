@@ -1,8 +1,13 @@
+# AXIS Current Work
+
+## 2026-12-04 · Release admission and maintenance isolation
+
+PR #190 merged as `843994023a84a1602f7a674d2bfb1b27ae9bd905`. Run 47354834833 passed selected EdgeOne credential presence, canonical build, local Chromium and WebKit; 33 exact-main quality gates passed. It stopped only because Branch hygiene was cancelled by its shared concurrency group. Remove this maintenance workflow from release admission; keep all 33 actual product gates mandatory. Regression tests cover cancelled/failed maintenance, failed/cancelled/skipped/timed-out real checks, stale SHA and wrong event. Ensure Universal Practice Object runs on main even for later manual release. Sequence 37 confirms 8.35 and explicitly retries EdgeOne publication. No provider mutation or physical seal is claimed yet.
+
 ## 2026-12-04 · EdgeOne independent publication
 
 PR #189 merged as `999af77dab2b0a509caa9cc0c5fa107b12b3e06a`; 33 main gates passed, official release run 47348321017 failed before any provider mutation because VERCEL_API_TOKEN was absent. Restore the previously approved EdgeOne-only contingency as an explicit request scope; retain exact existing project identity and selected-domain verification, do not claim Vercel parity or physical seal. Trigger the path-filtered Universal Practice Object Gate on each release request. Sequence 36 confirms 8.35, no product runtime change. Publication remains pending actual CI and provider verification.
 
-# AXIS Current Work
 
 ## 2026-12-04 · Opt-in production publication (PR #189)
 

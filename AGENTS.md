@@ -27,3 +27,5 @@ Preserve the existing healthy Git deployment topology; do not replace it with ad
 ## Release intent
 
 Ordinary development commits and merges must not trigger Production. When the owner explicitly asks to publish, use the exact-main official workflow (manual dispatch or change the governed release-request file). Keep provider identity, prepublication tests, exact-main CI and public manifest verification intact. Do not create a release request for routine optimization. Automated publication is not independent physical-device certification.
+
+Branch retirement maintenance is not a product quality gate. The explicit EdgeOne-only release scope may update the existing official domain independently of Vercel, provided all exact-main product gates, source-stamped artifact, original provider identity and public-domain verification pass. Vercel-only topology rules apply to Vercel deployments; no provider parity or physical seal is claimed by EdgeOne-only publication.
