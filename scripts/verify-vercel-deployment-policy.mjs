@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 const fail=(message)=>{throw new Error('[AXIS deployment policy] '+message)};
 const config=JSON.parse(fs.readFileSync('vercel.json','utf8'));
 const rules=config?.git?.deploymentEnabled;
-if(rules!==false)fail('Vercel auto Git deploys must be disabled; official release is explicit opt-in, dual-provider only');
+if(rules!==false)fail('Vercel auto Git deploys must be disabled; official release is explicit opt-in');
 if(config.buildCommand!=='node build-release.mjs'||config.outputDirectory!=='.')fail('canonical build and output contract drift');
 const workflow=fs.readFileSync('.github/workflows/axis-edgeone-official-release.yml','utf8');
 for(const required of ['workflow_dispatch:',"ref: main",'AXIS_RELEASE_SHA:', 'AXIS_EDGEONE_ADMISSION_JSON:', 'VERCEL_API_TOKEN:', 'EDGEONE_API_TOKEN:', 'scripts/axis-vercel-official-release.mjs','scripts/axis-edgeone-fallback-release.mjs --check','scripts/axis-edgeone-fallback-release.mjs --publish','axis.juele.fun']){
@@ -48,4 +48,6 @@ for(const required of ["paths: ['governance/release-request.json']","if: github.
 }
 if(workflow.indexOf('axis-opt-in-release-admission.mjs --record')>start)fail('automated evidence must precede provider preflight');
 execFileSync(process.execPath,['scripts/axis-opt-in-release-admission.mjs','--self-test'],{stdio:'inherit',timeout:15000});
+for(const marker of ['release_target:', 'AXIS_RELEASE_TARGET=$target', "if: env.AXIS_RELEASE_TARGET == 'dual'", "provider.target!==target"]){if(!workflow.includes(marker))fail('explicit provider scope missing '+marker);}
+if((workflow.match(/if: env\.AXIS_RELEASE_TARGET == 'dual'/g)||[]).length!==3)fail('Vercel mutation and both browser jobs must require dual scope');
 console.log('[AXIS deployment policy] PASS · ordinary pushes do not publish · explicit exact-main dual-provider opt-in');

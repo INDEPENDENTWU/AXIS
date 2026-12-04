@@ -1,3 +1,7 @@
+## 2026-12-04 · EdgeOne independent publication
+
+PR #189 merged as `999af77dab2b0a509caa9cc0c5fa107b12b3e06a`; 33 main gates passed, official release run 47348321017 failed before any provider mutation because VERCEL_API_TOKEN was absent. Restore the previously approved EdgeOne-only contingency as an explicit request scope; retain exact existing project identity and selected-domain verification, do not claim Vercel parity or physical seal. Trigger the path-filtered Universal Practice Object Gate on each release request. Sequence 36 confirms 8.35, no product runtime change. Publication remains pending actual CI and provider verification.
+
 # AXIS Current Work
 
 ## 2026-12-04 · Opt-in production publication (PR #189)

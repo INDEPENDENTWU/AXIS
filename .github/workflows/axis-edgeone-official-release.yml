@@ -10,6 +10,12 @@ on:
         description: "Exact accepted 40-character merged-main source commit"
         required: true
         type: string
+      release_target:
+        description: 'Publish EdgeOne official domain alone, or both existing providers'
+        required: true
+        type: choice
+        options: [edgeone, dual]
+        default: dual
       require_independent_certification:
         description: 'Require externally verified physical P01–P20 admission instead of automated publication'
         required: false
@@ -48,7 +54,22 @@ jobs:
         with:
           node-version: 20.18.0
 
-      - name: Require explicit exact-main release intent and both provider credentials
+      - name: Select explicitly requested provider scope
+        env:
+          MANUAL_RELEASE_TARGET: ${{ inputs.release_target }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if test "$GITHUB_EVENT_NAME" = push; then
+            target="$(node -p 'JSON.parse(require("fs").readFileSync("governance/release-request.json","utf8")).target || "dual"')"
+          else
+            target="$MANUAL_RELEASE_TARGET"
+          fi
+          case "$target" in edgeone|dual) ;; *) echo '::error::Invalid explicit release target'; exit 2;; esac
+          echo "AXIS_RELEASE_TARGET=$target" >> "$GITHUB_ENV"
+          echo "Explicit publication target: $target"
+
+      - name: Require explicit exact-main release intent and selected provider credentials
         env:
           EDGEONE_API_TOKEN: ${{ secrets.EDGEONE_API_TOKEN }}
           VERCEL_API_TOKEN: ${{ secrets.VERCEL_API_TOKEN }}
@@ -59,7 +80,9 @@ jobs:
           [[ "$AXIS_RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo '::error::A full exact merged-main SHA is mandatory'; exit 2; }
           test "$(git rev-parse HEAD)" = "$AXIS_RELEASE_SHA" || { echo '::error::The requested release is not the checked-out main'; exit 2; }
           test -n "${EDGEONE_API_TOKEN:-}" || { echo '::error::EDGEONE_API_TOKEN is missing'; exit 2; }
-          test -n "${VERCEL_API_TOKEN:-}" || { echo '::error::VERCEL_API_TOKEN is missing; no production publishing'; exit 2; }
+          if test "$AXIS_RELEASE_TARGET" = dual; then
+            test -n "${VERCEL_API_TOKEN:-}" || { echo '::error::VERCEL_API_TOKEN is missing for dual-provider publication'; exit 2; }
+          fi
           test "$GITHUB_SHA" = "$AXIS_RELEASE_SHA" || { echo "::error::Release event SHA differs from checked-out main"; exit 2; }
           if test "$AXIS_RELEASE_MODE" = independent; then
             test -n "${AXIS_EDGEONE_ADMISSION_JSON:-}" || { echo "::error::Independent certification requested but evidence is missing"; exit 2; }
@@ -127,6 +150,7 @@ jobs:
         run: node scripts/axis-dual-provider-preflight.mjs --check
 
       - name: Publish once to Vercel Git Production and verify exact fixed alias
+        if: env.AXIS_RELEASE_TARGET == 'dual'
         env:
           VERCEL_API_TOKEN: ${{ secrets.VERCEL_API_TOKEN }}
         run: node scripts/axis-vercel-official-release.mjs
@@ -174,6 +198,7 @@ jobs:
           node scripts/axis-program-execution-browser.mjs
 
       - name: Chromium full inherited practice and continuity on fixed Vercel Production alias
+        if: env.AXIS_RELEASE_TARGET == 'dual'
         env:
           AXIS_URL: https://axis-five-puce.vercel.app
           AXIS_ENGINE: chromium
@@ -191,6 +216,7 @@ jobs:
           node scripts/axis-program-execution-browser.mjs
 
       - name: WebKit full inherited practice and continuity on fixed Vercel Production alias
+        if: env.AXIS_RELEASE_TARGET == 'dual'
         env:
           AXIS_URL: https://axis-five-puce.vercel.app
           AXIS_ENGINE: webkit
@@ -207,7 +233,7 @@ jobs:
           node scripts/axis-8262-active-rest-selector-smoke.mjs
           node scripts/axis-program-execution-browser.mjs
 
-      - name: Verify BOTH provider manifests and official-domain evidence match accepted source
+      - name: Verify selected provider manifests and official-domain evidence match accepted source
         shell: bash
         run: |
           set -euo pipefail
@@ -215,14 +241,17 @@ jobs:
           import fs from 'node:fs';
           const exact=process.env.AXIS_RELEASE_SHA;
           const local=JSON.parse(fs.readFileSync('axis-build.json','utf8'));
-          const vercel=JSON.parse(fs.readFileSync('/tmp/axis-vercel-official-result.json','utf8'));
+          const target=process.env.AXIS_RELEASE_TARGET;
+          if(!['edgeone','dual'].includes(target))throw Error('Invalid selected release scope');
+          const vercel=target==='dual'?JSON.parse(fs.readFileSync('/tmp/axis-vercel-official-result.json','utf8')):null;
           const edge=JSON.parse(fs.readFileSync('/tmp/edgeone-live-result.json','utf8'));
           const provider=JSON.parse(fs.readFileSync('/tmp/axis-provider-preflight.json','utf8'));
           const domain=JSON.parse(fs.readFileSync('/tmp/edgeone-custom-domain-result.json','utf8'));
-          if(local.sourceCommit!==exact || vercel.sourceCommit!==exact || vercel.version!==local.version || !vercel.ready || !edge.manifestParity || !edge.runtimeMarker || !domain.manifestParity || !domain.runtimeMarker || !domain.hostnameStable) throw Error('Official runtime/source parity not certified');
+          if(local.sourceCommit!==exact || !edge.manifestParity || !edge.runtimeMarker || !domain.manifestParity || !domain.runtimeMarker || !domain.hostnameStable || provider.target!==target) throw Error('Official runtime/source parity not verified');
+          if(target==='dual'&&(vercel.sourceCommit!==exact||vercel.version!==local.version||!vercel.ready))throw Error('Vercel runtime/source parity not verified');
           if(edge.projectId!==provider.edgeOne?.projectId || !edge.deploymentId || provider.sourceCommit!==exact) throw Error('EdgeOne did not attest to the original existing project and provider deployment ID');
           if(new URL(domain.baseUrl).hostname!=='axis.juele.fun')throw Error('Official hostname not certified');
-          console.log('AXIS official Vercel + EdgeOne release verified · '+local.version+' · '+exact);
+          console.log('AXIS official '+target+' release verified · '+local.version+' · '+exact+(target==='edgeone'?' · Vercel untouched':''));
           NODE
 
       - name: Delete temporary release admission material

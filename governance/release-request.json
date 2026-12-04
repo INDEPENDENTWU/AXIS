@@ -1,5 +1,6 @@
 {
   "schema": "axis.release-request.v1",
   "version": "8.35",
-  "requestId": "axis-835-owner-publication-20261204"
+  "requestId": "axis-835-edgeone-publication-20261204",
+  "target": "edgeone"
 }
