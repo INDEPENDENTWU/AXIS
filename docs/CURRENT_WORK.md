@@ -2,6 +2,8 @@
 
 ## 2026-12-04 · Opt-in production publication (PR #189)
 
+Follow-up exact-head CI: 31/34 workflows passed; Repository Contract and static Deep Compatibility incorrectly skipped canonical assembly on same-version infrastructure confirmation, leaving the historical raw 8.31 state. Both now assemble the candidate when the decision release differs from the raw sealed snapshot; Version Authority still validates the exact diff. Current Release WebKit passed dock geometry but missed a 660ms inline-set feedback window after click acknowledgement; pre-arm the proof capture, tap on mobile, retain every geometry/animation/fact assertion. No runtime or acceptance threshold change. Re-run all gates before release.
+
 Main already contains product PR #188 at f7b8a869. This infrastructure change restores explicit one-time publication via the official dual-provider workflow while leaving ordinary merges deployment-free. Existing provider projects, credentials, public aliases and immutable 8.31 certificate are retained. Sequence 35 confirms 8.35 without changing product runtime. Physical certification remains separate; no seal claimed. Initial CI exposed fixed product-admission assertions and a missing handoff update; adapt same-version infrastructure checks and preserve all historical product assertions. New exact-head CI and actual provider readbacks are required. The first release request is included because the owner explicitly asked to publish 8.35. No production success claimed.
 
 
