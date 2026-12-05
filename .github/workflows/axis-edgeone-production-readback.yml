@@ -1,0 +1,72 @@
+name: AXIS EdgeOne existing production readback
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/axis-edgeone-production-readback.yml']
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        description: 'Already deployed exact main commit to read back (no upload)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      AXIS_RELEASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || inputs.release_sha }}
+      AXIS_EDGEONE_STANDALONE: '1'
+      EDGEONE_CUSTOM_DOMAIN_URL: https://axis.juele.fun
+      AXIS_URL: https://axis.juele.fun
+    steps:
+      - name: Checkout exact already deployed source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.AXIS_RELEASE_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact main ancestry without modifying provider
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$AXIS_RELEASE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$AXIS_RELEASE_SHA"
+          git merge-base --is-ancestor "$AXIS_RELEASE_SHA" refs/remotes/origin/main
+          echo "Read-only existing deployment check: $AXIS_RELEASE_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.18.0'
+      - name: Rebuild expected canonical artifact without upload
+        run: GITHUB_SHA="$AXIS_RELEASE_SHA" node build-release.mjs
+      - name: Verify public domain and all API contracts
+        run: node scripts/edgeone-custom-domain-verify.mjs
+      - name: Prepare actual browser tests
+        run: |
+          npm install --no-save --no-package-lock playwright-core@1.55.0 playwright@1.55.0
+          npx playwright install --with-deps webkit
+          CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$CHROME_BIN"
+          echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
+      - name: Verify inherited user flows on Chromium and WebKit
+        shell: bash
+        run: |
+          set -euo pipefail
+          for engine in chromium webkit; do
+            export AXIS_ENGINE="$engine"
+            node scripts/axis-821-portable-backup-smoke.mjs
+            node scripts/axis-821-portable-backup-v2-smoke.mjs
+            node scripts/axis-822-evolution-replay-smoke.mjs
+            node scripts/axis-823-replay-evidence-continuity-smoke.mjs
+            node scripts/axis-824-active-stage-tactile-smoke.mjs
+            node scripts/axis-8241-dock-occlusion-smoke.mjs
+            node scripts/axis-826-active-continuity-smoke.mjs
+            node scripts/axis-8262-active-rest-selector-smoke.mjs
+            node scripts/axis-program-execution-browser.mjs
+          done
+      - name: Record verified already deployed public source
+        run: echo "Existing EdgeOne public domain verified at $AXIS_RELEASE_SHA; no provider mutation, no Vercel parity or physical certification claimed."
