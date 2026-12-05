@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "authority": "governance-audit-only",
-  "sequence": 36,
+  "sequence": 37,
   "base_release": "8.35",
   "release": "8.35",
   "decision": "confirm",
   "change_class": "infrastructure",
-  "summary": "Explicit EdgeOne-only publication option with independently verified existing project, retain strict dual publication option, include path-filtered universal gate on release requests; no product version change."
+  "summary": "Separate cancellable branch-maintenance workflow from 33 exact-main product quality gates; preserve fail-closed checks for every required gate; make Universal Practice Object gate available for manual release of any main commit. No runtime version change."
 }
