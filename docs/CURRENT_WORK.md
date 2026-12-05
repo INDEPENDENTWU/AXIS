@@ -1,5 +1,9 @@
 # AXIS Current Work
 
+## 2026-12-06 · Existing EdgeOne release readback
+
+PR #191 merged as `cc85e3afff026c58e5459a9d73a53ba564a8ba07`. Run 47543182632 passed 33 exact-main product gates, local browsers, preflight and EdgeOne CLI structured existing-project deployment proof; deployment preview returned 401 after 30 attempts, so official domain was never checked. All 34 other main workflows succeeded. Sequence 38 repairs verification ordering and isolates documented preview-auth restrictions without fabricating parity. A read-only PR-triggered workflow rebuilds that exact deployed main source and checks the real official domain and inherited Chromium/WebKit flows. No new release-request mutation, no redundant upload, no physical seal. Existing live version remains unverified until actual readback succeeds.
+
 ## 2026-12-04 · Release admission and maintenance isolation
 
 PR #190 merged as `843994023a84a1602f7a674d2bfb1b27ae9bd905`. Run 47354834833 passed selected EdgeOne credential presence, canonical build, local Chromium and WebKit; 33 exact-main quality gates passed. It stopped only because Branch hygiene was cancelled by its shared concurrency group. Remove this maintenance workflow from release admission; keep all 33 actual product gates mandatory. Regression tests cover cancelled/failed maintenance, failed/cancelled/skipped/timed-out real checks, stale SHA and wrong event. Audit all 33 required workflow definitions. Remove main path filters from Universal Practice Object, Deployment Policy and Cross-Platform Foundation; every required gate now runs on every main push, including later manual release. Deployment Policy also triggers on admission and provider preflight changes on PRs, and verifies all 33 workflow definitions exist exactly once and cannot silently filter out a main release. Sequence 37 confirms 8.35 and explicitly retries EdgeOne publication. No provider mutation or physical seal is claimed yet.

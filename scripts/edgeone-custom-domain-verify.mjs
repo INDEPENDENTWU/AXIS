@@ -33,11 +33,11 @@ try{
       ]);
       result.status=root.status;
       const finalOrigin=new URL(root.url).origin;
-      result.hostnameStable=finalOrigin===customBase.origin;
+      result.hostnameStable=finalOrigin===customBase.origin&&new URL(manifest.url).origin===customBase.origin;
       const escaped=String(local.version).replaceAll('.','\\.');
       const runtimeMarker=root.status===200&&(new RegExp(`data-axis-runtime=["']canonical-${escaped}["']`).test(root.text)||new RegExp(`data-axis-public-release=["']${escaped}["']`).test(root.text));
       const mismatches=manifest.status===200&&manifest.data?parityFields(manifest.data).filter(([,a,b])=>a!==b):[['axis-build.json',manifest.status,'200']];
-      if(root.status===200&&result.hostnameStable&&runtimeMarker&&mismatches.length===0){result.runtimeMarker=true;result.manifestParity=true;result.convergedAt=new Date().toISOString();break}
+      if(root.status===200&&result.hostnameStable&&runtimeMarker&&mismatches.length===0){result.runtimeMarker=true;result.manifestParity=true;result.sourceCommit=manifest.data.sourceCommit;result.convergedAt=new Date().toISOString();break}
       const mismatch=mismatches[0];
       last=root.status!==200?`root status ${root.status}`:!result.hostnameStable?`custom hostname redirected to ${finalOrigin}`:!runtimeMarker?`canonical ${local.version} runtime marker not visible yet`:`manifest parity ${mismatch[0]}: ${mismatch[1]} != ${mismatch[2]}`;
     }catch(err){last=String(err?.message||err||'transient custom-domain request failure')}
@@ -46,6 +46,7 @@ try{
   if(!result.manifestParity||!result.runtimeMarker||!result.hostnameStable)fail(`axis.juele.fun did not converge to exact ${local.version} / ${local.sourceCommit} after ${result.convergenceAttempts} attempts · ${last}`);
   for(const path of ['/api/ai-status','/api/ai-capabilities','/api/cloud-status','/api/owner-config','/api/analyze','/api/insight','/api/label']){
     const custom=await request(new URL(path,customBase),{json:true});
+    if(new URL(custom.url).origin!==customBase.origin)fail(path+' redirected away from official origin');
     if(standalone){
       result.api[path]={customStatus:custom.status,customJson:!!custom.data,vercelCompared:false};
       if(custom.status>=500||custom.status<200||!custom.data||typeof custom.data!=='object')fail(`${path} not available as JSON API on official domain (${custom.status})`);
