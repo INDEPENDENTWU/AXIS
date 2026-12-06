@@ -209,6 +209,18 @@ if (!isZeroSha(baseSha)) {
     baseRelease = artifactVersion;
   }
 
+  // An unsealed, previously merged candidate can itself be the base of a
+  // product hotfix; the immutable raw sealed snapshot is not its build identity.
+  const candidateProductBump =
+    decision.decision === 'bump' &&
+    decision.change_class === 'product-runtime' &&
+    baseDecision?.release === decision.base_release &&
+    baseReleaseTitle === decision.base_release &&
+    ['bump','confirm'].includes(baseDecision?.decision) &&
+    compareVersions(decision.base_release,rawBaseRelease)>0 &&
+    compareVersions(artifactVersion,decision.base_release)>0;
+  if(candidateProductBump)baseRelease=decision.base_release;
+
   if (decision.base_release !== baseRelease) {
     fail(`decision base_release ${decision.base_release} must equal base branch release ${baseRelease}`);
   }

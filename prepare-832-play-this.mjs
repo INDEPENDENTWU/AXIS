@@ -1,5 +1,5 @@
 // AXIS 8.32 — local user entry; 8.31 certified runtime remains previous production until separately sealed.
-const FROM='8.31',VERSION='8.35';
+const FROM='8.31',VERSION='8.35.1';
 await import('./scripts/prepare-832-release-identity.mjs');
 await import('./scripts/prepare-832-play-this-integration.mjs');
 await import('./scripts/prepare-833-live-practice-object.mjs');

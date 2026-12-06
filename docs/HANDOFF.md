@@ -1,5 +1,7 @@
 # AXIS Engineering Handoff
 
+AXIS 8.35.1 — video capture continuity hotfix, candidate PR #193. Governed target branch: `main`. Prior 8.35 product is merged; last independently certified runtime remains AXIS 8.31, dddce5401e80087a7ccceb43ec466f1ad7abb505. No 8.35.1 exact product/runtime SHA is claimed as public or certified. Immutable current Production authority remains the earlier seal. The hotfix keeps original video evidence, removes replay/transcoding from the canonical save boundary, and verifies actual Active handoff. Exact browser and main checks required; no automatic publication request.
+
 AXIS 8.35 — Training Program candidate (PR #188). Governed target branch: `main`. Last independently certified runtime: AXIS 8.31, dddce5401e80087a7ccceb43ec466f1ad7abb505. Live 8.32 remains unsealed. 8.35 is not published or certified. Exact-head tests, main admission and provider parity required.
 
 governed target branch: `main`.
