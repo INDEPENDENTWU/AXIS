@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "authority": "governance-audit-only",
-  "sequence": 37,
+  "sequence": 38,
   "base_release": "8.35",
-  "release": "8.35",
-  "decision": "confirm",
-  "change_class": "infrastructure",
-  "summary": "Separate cancellable branch-maintenance workflow from 33 exact-main product quality gates; preserve fail-closed checks for every required gate; make Universal Practice Object gate available for manual release of any main commit. No runtime version change."
+  "release": "8.35.1",
+  "decision": "bump",
+  "change_class": "product-runtime",
+  "summary": "Video-only recording finalization and immediate canonical Encounter/Active handoff; original clip persists before save; optional watermark derivative generated only on explicit export. Candidate hotfix, not deployed."
 }
