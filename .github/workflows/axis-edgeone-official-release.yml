@@ -15,7 +15,7 @@ on:
         required: true
         type: choice
         options: [edgeone, dual]
-        default: dual
+        default: edgeone
       require_independent_certification:
         description: 'Require externally verified physical P01–P20 admission instead of automated publication'
         required: false
@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           if test "$GITHUB_EVENT_NAME" = push; then
-            target="$(node -p 'JSON.parse(require("fs").readFileSync("governance/release-request.json","utf8")).target || "dual"')"
+            target="$(node -p 'JSON.parse(require("fs").readFileSync("governance/release-request.json","utf8")).target || "edgeone"')"
           else
             target="$MANUAL_RELEASE_TARGET"
           fi

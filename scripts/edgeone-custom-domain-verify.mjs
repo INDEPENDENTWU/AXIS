@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {classifyPublicApi} from './axis-edgeone-publication-evidence.mjs';
 
 const customBaseRaw=process.env.EDGEONE_CUSTOM_DOMAIN_URL||'';
 const goldenBase=process.env.VERCEL_GOLDEN_URL||'https://axis-five-puce.vercel.app';
@@ -48,8 +49,10 @@ try{
     const custom=await request(new URL(path,customBase),{json:true});
     if(new URL(custom.url).origin!==customBase.origin)fail(path+' redirected away from official origin');
     if(standalone){
-      result.api[path]={customStatus:custom.status,customJson:!!custom.data,vercelCompared:false};
-      if(custom.status>=500||custom.status<200||!custom.data||typeof custom.data!=='object')fail(`${path} not available as JSON API on official domain (${custom.status})`);
+      const contract=classifyPublicApi(path,custom.status,custom.data);
+      result.api[path]={customStatus:custom.status,customJson:!!custom.data,vercelCompared:false,contract};
+      if(contract==='invalid')fail(`${path} not available as JSON API on official domain (${custom.status})`);
+      if(contract==='owner-lock-not-configured')console.warn('[AXIS] optional owner administration locked: AXIS_OWNER_TOKEN is not configured; public product verification continues');
     }else{
       const golden=await request(new URL(path,goldenBase),{json:true});
       result.api[path]={customStatus:custom.status,goldenStatus:golden.status,customJson:!!custom.data,goldenJson:!!golden.data,statusParity:custom.status===golden.status,jsonParity:(!!custom.data)===(!!golden.data)};

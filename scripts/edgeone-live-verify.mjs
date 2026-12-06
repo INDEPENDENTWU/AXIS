@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {classifyPublicApi} from './axis-edgeone-publication-evidence.mjs';
 import {isRestrictedPreview} from './axis-edgeone-publication-evidence.mjs';
 
 const proofPath='/tmp/axis-edgeone-deploy-proof.json';
@@ -63,8 +64,9 @@ try{
   const edge=await request(edgeUrl(path,result.convergenceAttempts),{json:true});
   if(standalone){
     // If Vercel cannot deploy, the exact source manifest and EdgeOne's own JSON API are the authority.
-    result.api[path]={edgeStatus:edge.status,edgeJson:!!edge.data,vercelCompared:false};
-    if(edge.status>=500||!edge.data||typeof edge.data!=='object'||edge.status<200)fail(`${path} is not a live JSON API on EdgeOne (${edge.status})`);
+    const contract=classifyPublicApi(path,edge.status,edge.data);
+    result.api[path]={edgeStatus:edge.status,edgeJson:!!edge.data,vercelCompared:false,contract};
+    if(contract==='invalid')fail(`${path} is not a live JSON API on EdgeOne (${edge.status})`);
   }else{
     const golden=await request(new URL(path,goldenBase),{json:true});
     result.api[path]={edgeStatus:edge.status,goldenStatus:golden.status,edgeJson:!!edge.data,goldenJson:!!golden.data,statusParity:edge.status===golden.status,jsonParity:(!!edge.data)===(!!golden.data)};

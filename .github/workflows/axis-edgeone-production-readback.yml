@@ -3,7 +3,7 @@ name: AXIS EdgeOne existing production readback
 on:
   pull_request:
     branches: [main]
-    paths: ['.github/workflows/axis-edgeone-production-readback.yml']
+    paths: ['.github/workflows/axis-edgeone-production-readback.yml', 'scripts/edgeone-custom-domain-verify.mjs', 'scripts/axis-edgeone-publication-evidence.mjs']
   workflow_dispatch:
     inputs:
       release_sha:
@@ -43,8 +43,14 @@ jobs:
           node-version: '20.18.0'
       - name: Rebuild expected canonical artifact without upload
         run: GITHUB_SHA="$AXIS_RELEASE_SHA" node build-release.mjs
-      - name: Verify public domain and all API contracts
-        run: node scripts/edgeone-custom-domain-verify.mjs
+      - name: Checkout current readback verifier separately (no provider credentials)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          path: .axis-readback-verifier
+          persist-credentials: false
+      - name: Verify public domain and all API contracts against rebuilt historical artifact
+        run: node .axis-readback-verifier/scripts/edgeone-custom-domain-verify.mjs
       - name: Prepare actual browser tests
         run: |
           npm install --no-save --no-package-lock playwright-core@1.55.0 playwright@1.55.0
