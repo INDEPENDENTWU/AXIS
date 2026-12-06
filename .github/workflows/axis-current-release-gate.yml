@@ -60,7 +60,9 @@ jobs:
         run: node scripts/axis-watermark-smoke.mjs
       - name: Capture + Comparative Evidence
         env: { AXIS_URL: http://127.0.0.1:4173, AXIS_ENGINE: chromium }
-        run: node scripts/axis-816-capture-evidence-smoke.mjs
+        run: |
+          node scripts/axis-816-capture-evidence-smoke.mjs
+          node scripts/axis-8351-video-capture-browser.mjs
       - name: Interaction Convergence
         env: { AXIS_URL: http://127.0.0.1:4173, AXIS_ENGINE: chromium }
         run: node scripts/axis-817-interaction-smoke.mjs
@@ -154,7 +156,9 @@ jobs:
         run: node scripts/axis-watermark-smoke.mjs
       - name: iPhone Capture + Comparative Evidence
         env: { AXIS_URL: http://127.0.0.1:4173, AXIS_ENGINE: webkit }
-        run: node scripts/axis-816-capture-evidence-smoke.mjs
+        run: |
+          node scripts/axis-816-capture-evidence-smoke.mjs
+          node scripts/axis-8351-video-capture-browser.mjs
       - name: iPhone Interaction Convergence
         env: { AXIS_URL: http://127.0.0.1:4173, AXIS_ENGINE: webkit }
         run: node scripts/axis-817-interaction-smoke.mjs

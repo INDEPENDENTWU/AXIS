@@ -9,5 +9,6 @@ await import('./scripts/prepare-832d13-picker-accessibility.mjs');
 await import('./scripts/prepare-832d14-theme.mjs');
 await import('./scripts/prepare-832d18-install-origin.mjs');
 await import('./scripts/prepare-832-inherited-regressions.mjs');
+await import('./scripts/prepare-8351-video-capture-continuity.mjs');
 await import('./scripts/prepare-832-governance-state.mjs');
 console.log('[AXIS 8.32] Object/Flow entry delegates to canonical Active/Recorder with no new fact owner');
