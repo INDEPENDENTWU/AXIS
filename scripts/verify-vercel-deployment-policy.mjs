@@ -28,6 +28,9 @@ const eLive=fs.readFileSync('scripts/edgeone-live-verify.mjs','utf8');
 if(!eLive.includes('axis-edgeone-deploy-proof.json')||!eLive.includes('preflight.edgeOne?.projectId'))fail('live EdgeOne verification must bind to the exact preflight project ID');
 if(!workflow.includes("edge.projectId!==provider.edgeOne?.projectId"))fail('dual-provider final seal must include exact EdgeOne project ID');
 execFileSync(process.execPath,['scripts/axis-edgeone-deploy-proof.mjs','--self-test'],{stdio:'inherit',timeout:15000});
+execFileSync(process.execPath,['scripts/axis-edgeone-publication-evidence.mjs','--self-test'],{stdio:'inherit',timeout:15000});
+if(eScript.indexOf("['scripts/edgeone-custom-domain-verify.mjs']")>eScript.indexOf("['scripts/edgeone-live-verify.mjs']"))fail('official domain must be checked before restricted preview');
+if(!workflow.includes('assertEdgeOnePublicEvidence({exact,local,edge,provider,domain,target})'))fail('final proof must require exact official domain evidence');
 
 
 // Verify the YAML job condition as an independent line. A comment containing

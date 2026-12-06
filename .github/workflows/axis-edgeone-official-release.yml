@@ -15,7 +15,7 @@ on:
         required: true
         type: choice
         options: [edgeone, dual]
-        default: dual
+        default: edgeone
       require_independent_certification:
         description: 'Require externally verified physical P01–P20 admission instead of automated publication'
         required: false
@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           if test "$GITHUB_EVENT_NAME" = push; then
-            target="$(node -p 'JSON.parse(require("fs").readFileSync("governance/release-request.json","utf8")).target || "dual"')"
+            target="$(node -p 'JSON.parse(require("fs").readFileSync("governance/release-request.json","utf8")).target || "edgeone"')"
           else
             target="$MANUAL_RELEASE_TARGET"
           fi
@@ -239,6 +239,7 @@ jobs:
           set -euo pipefail
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
+          import {assertEdgeOnePublicEvidence} from './scripts/axis-edgeone-publication-evidence.mjs';
           const exact=process.env.AXIS_RELEASE_SHA;
           const local=JSON.parse(fs.readFileSync('axis-build.json','utf8'));
           const target=process.env.AXIS_RELEASE_TARGET;
@@ -247,11 +248,12 @@ jobs:
           const edge=JSON.parse(fs.readFileSync('/tmp/edgeone-live-result.json','utf8'));
           const provider=JSON.parse(fs.readFileSync('/tmp/axis-provider-preflight.json','utf8'));
           const domain=JSON.parse(fs.readFileSync('/tmp/edgeone-custom-domain-result.json','utf8'));
-          if(local.sourceCommit!==exact || !edge.manifestParity || !edge.runtimeMarker || !domain.manifestParity || !domain.runtimeMarker || !domain.hostnameStable || provider.target!==target) throw Error('Official runtime/source parity not verified');
+          assertEdgeOnePublicEvidence({exact,local,edge,provider,domain,target});
+          if(provider.target!==target)throw Error('Release scope drift');
           if(target==='dual'&&(vercel.sourceCommit!==exact||vercel.version!==local.version||!vercel.ready))throw Error('Vercel runtime/source parity not verified');
           if(edge.projectId!==provider.edgeOne?.projectId || !edge.deploymentId || provider.sourceCommit!==exact) throw Error('EdgeOne did not attest to the original existing project and provider deployment ID');
           if(new URL(domain.baseUrl).hostname!=='axis.juele.fun')throw Error('Official hostname not certified');
-          console.log('AXIS official '+target+' release verified · '+local.version+' · '+exact+(target==='edgeone'?' · Vercel untouched':''));
+          console.log('AXIS official '+target+' release verified · '+local.version+' · '+exact+(target==='edgeone'?' · Vercel untouched':'')+(edge.previewAccessRestricted?' · provider preview access restricted (not verified)':''));
           NODE
 
       - name: Delete temporary release admission material

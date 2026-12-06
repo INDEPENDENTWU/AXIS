@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {verifyAutomatedAdmission} from './axis-opt-in-release-admission.mjs';
+import {assertEdgeOnePublicEvidence} from './axis-edgeone-publication-evidence.mjs';
 
 const fail=(message)=>{throw new Error('[AXIS EdgeOne fallback] '+message)};
 const json=(file)=>JSON.parse(fs.readFileSync(file,'utf8'));
@@ -67,10 +68,13 @@ const proofRun=spawnSync(process.execPath,['scripts/axis-edgeone-deploy-proof.mj
 if(proofRun.status!==0)fail('EdgeOne CLI returned no authenticated, exact-existing-project deployment proof; manual provider reconciliation required');
 console.log(String(proofRun.stdout||'').trim());
 const env={...process.env,AXIS_EDGEONE_STANDALONE:'1',AXIS_RELEASE_SHA:exact};
-const verify=spawnSync(process.execPath,['scripts/edgeone-live-verify.mjs'],{encoding:'utf8',env,timeout:420000,maxBuffer:8*1024*1024});
-if(verify.status!==0)fail('EdgeOne deployment exists but independent runtime and API verification failed: '+String(verify.stderr).slice(0,1000));
-console.log(verify.stdout.trim());
 const custom=spawnSync(process.execPath,['scripts/edgeone-custom-domain-verify.mjs'],{encoding:'utf8',env:{...env,EDGEONE_CUSTOM_DOMAIN_URL:process.env.AXIS_OFFICIAL_DOMAIN_URL||'https://axis.juele.fun'},timeout:360000,maxBuffer:8*1024*1024});
 if(custom.status!==0)fail('EdgeOne mirror deployed but official domain NOT certified; complete alias/DNS verification: '+String(custom.stderr).slice(0,1000));
 console.log(custom.stdout.trim());
-console.log('[AXIS EdgeOne fallback] COMPLETE · exact main '+exact+' · EdgeOne runtime/API and official domain independently certified');
+const verify=spawnSync(process.execPath,['scripts/edgeone-live-verify.mjs'],{encoding:'utf8',env:{...env,AXIS_EDGEONE_ALLOW_RESTRICTED_PREVIEW:'1'},timeout:420000,maxBuffer:8*1024*1024});
+if(verify.status!==0)fail('EdgeOne preview returned a non-authentication verification error: '+String(verify.stderr).slice(0,1000));
+console.log(verify.stdout.trim());
+const edge=json('/tmp/edgeone-live-result.json');
+const domain=json('/tmp/edgeone-custom-domain-result.json');
+assertEdgeOnePublicEvidence({exact,local:manifest,edge,provider:pf,domain,target:process.env.AXIS_RELEASE_TARGET});
+console.log('[AXIS EdgeOne fallback] COMPLETE · exact main '+exact+' · official domain verified · '+(edge.previewAccessRestricted?'preview restricted, no preview parity claimed':'preview verified'));

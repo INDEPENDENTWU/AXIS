@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "authority": "governance-audit-only",
-  "sequence": 37,
+  "sequence": 38,
   "base_release": "8.35",
   "release": "8.35",
   "decision": "confirm",
   "change_class": "infrastructure",
-  "summary": "Separate cancellable branch-maintenance workflow from 33 exact-main product quality gates; preserve fail-closed checks for every required gate; make Universal Practice Object gate available for manual release of any main commit. No runtime version change."
+  "summary": "Separate preview-domain HTTP 401 diagnostics from mandatory exact official-domain proof; add read-only recovery workflow for already deployed exact main source, no new deployment request and no runtime change."
 }

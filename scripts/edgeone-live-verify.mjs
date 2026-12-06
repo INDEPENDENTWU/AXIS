@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import {classifyPublicApi} from './axis-edgeone-publication-evidence.mjs';
+import {isRestrictedPreview} from './axis-edgeone-publication-evidence.mjs';
 
 const proofPath='/tmp/axis-edgeone-deploy-proof.json';
 const goldenBase=process.env.VERCEL_GOLDEN_URL||'https://axis-five-puce.vercel.app';
@@ -17,6 +19,7 @@ try{
   const preflight=JSON.parse(fs.readFileSync('/tmp/axis-provider-preflight.json','utf8'));
   if(proof.schema!=='axis.832.edgeone-deployment-proof.v1'||proof.sourceCommit!==local.sourceCommit||proof.projectId!==preflight.edgeOne?.projectId||proof.sourceCommit!==preflight.sourceCommit)fail('EdgeOne proof did not confirm the approved existing project and exact source');
   const deployUrl=new URL(proof.url),authParams=new URLSearchParams(deployUrl.search),baseUrl=deployUrl.origin;result.baseUrl=baseUrl;
+  result.sourceCommit=proof.sourceCommit;
   result.projectId=proof.projectId;
   result.deploymentId=proof.deploymentId;
   const edgeUrl=(path,attempt=0)=>{const u=new URL(path,baseUrl);for(const [k,v] of authParams)u.searchParams.set(k,v);u.searchParams.set('_axis_verify',`${Date.now()}-${attempt}`);return u};
@@ -32,6 +35,13 @@ try{
       const escaped=String(local.version).replaceAll('.','\\.');
       const runtimeMarker=root.status===200&&(new RegExp(`data-axis-runtime=["']canonical-${escaped}["']`).test(root.text)||new RegExp(`data-axis-public-release=["']${escaped}["']`).test(root.text));
       const mismatches=remoteManifest.status===200&&remoteManifest.data?parityFields(remoteManifest.data).filter(([,a,b])=>a!==b):[['axis-build.json',remoteManifest.status,'200']];
+      result.previewManifestStatus=remoteManifest.status;
+      result.previewManifestMatches=remoteManifest.status===200&&mismatches.length===0;
+      if(process.env.AXIS_EDGEONE_ALLOW_RESTRICTED_PREVIEW==='1'&&isRestrictedPreview(root.status,remoteManifest.status,result.previewManifestMatches)){
+        result.previewAccessRestricted=true;
+        console.log('[AXIS EdgeOne live] provider preview authentication restricted (401); no preview parity claimed; official domain evidence remains mandatory');
+        break;
+      }
       if(root.status===200&&runtimeMarker&&mismatches.length===0){
         result.runtimeMarker=true;
         result.manifestParity=true;
@@ -44,14 +54,19 @@ try{
     }catch(err){last=String(err?.message||err||'transient EdgeOne request failure')}
     if(attempt<maxAttempts){console.log(`[AXIS EdgeOne live] convergence ${attempt}/${maxAttempts} · ${last}`);await sleep(4000)}
   }
+  if(result.previewAccessRestricted===true){
+    fs.writeFileSync('/tmp/edgeone-live-result.json',JSON.stringify(result,null,2)+'\n');
+    process.exit(0);
+  }
   if(!result.manifestParity||!result.runtimeMarker)fail(`deployment did not converge to exact ${local.version} / ${local.sourceCommit} after ${result.convergenceAttempts} attempts · ${last}`);
 
   for(const path of ['/api/ai-status','/api/ai-capabilities','/api/cloud-status','/api/owner-config','/api/analyze','/api/insight','/api/label']){
   const edge=await request(edgeUrl(path,result.convergenceAttempts),{json:true});
   if(standalone){
     // If Vercel cannot deploy, the exact source manifest and EdgeOne's own JSON API are the authority.
-    result.api[path]={edgeStatus:edge.status,edgeJson:!!edge.data,vercelCompared:false};
-    if(edge.status>=500||!edge.data||typeof edge.data!=='object'||edge.status<200)fail(`${path} is not a live JSON API on EdgeOne (${edge.status})`);
+    const contract=classifyPublicApi(path,edge.status,edge.data);
+    result.api[path]={edgeStatus:edge.status,edgeJson:!!edge.data,vercelCompared:false,contract};
+    if(contract==='invalid')fail(`${path} is not a live JSON API on EdgeOne (${edge.status})`);
   }else{
     const golden=await request(new URL(path,goldenBase),{json:true});
     result.api[path]={edgeStatus:edge.status,goldenStatus:golden.status,edgeJson:!!edge.data,goldenJson:!!golden.data,statusParity:edge.status===golden.status,jsonParity:(!!edge.data)===(!!golden.data)};
