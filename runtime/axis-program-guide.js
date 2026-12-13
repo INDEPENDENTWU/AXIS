@@ -39,7 +39,7 @@ function axisProgramSessionMessage(run){
  if(!axisProgramIsFull(run))return axisProgramRunCopy().partial;
  const slot=run.program.cycle,idx=axisProgramModule.POSTURE_CONDITIONING.sessions.findIndex(s=>s.id===run.program.sessionId);
  const name=axisProgramCopy[axisProgramLocale()].sessions[idx]||run.program.sessionId;
- const cycle=axisProgramLocale()==='en'?'Cycle '+slot+' / 4':'循環 '+slot+' / 4';
+ const cycle=axisRailCycle(slot,axisProgramModule.POSTURE_CONDITIONING.cycles);
  let text=cycle+' · '+name;
  if(['complete','done'].includes(run.stage)){
   const complete=run.program.steps.every((s,i)=>s.optional||!run.skipped.includes(i));
@@ -94,6 +94,7 @@ function axisProgramGuideRender(open=false){
  }
  html+='<p class="axisTimedNote">'+esc(c.archive)+'</p>'+btn('skip',c.skip,'axisStrengthQuiet')+'<button type="button" data-continuity="stop" class="axisStrengthQuiet">'+esc(axisContinuityText('stop'))+'</button>';
  $('#axisStrengthContent').innerHTML=html;
+ axisRailAttach(p);
  if(open)$('#axisStrengthSheet').classList.add('show');
  return true;
 }

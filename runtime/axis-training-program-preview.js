@@ -2,7 +2,7 @@
  * It never launches, persists or records exercise. No second timer or writer.
  */
 let axisProgramSessionIndex=0,axisProgramFirstCycle=true,axisProgramExpanded=false,axisProgramLastSlot=null;
-let axisProgramEditId=null,axisProgramEdits=Object.create(null);
+let axisProgramEditId=null,axisProgramEdits=Object.create(null),axisRailReturnId=null;
 const axisProgramCopy={
  'zh-Hant':{name:'體態與體能',title:'訓練計畫',meta:'5 次訓練 / 輪 · 4 輪 · 每次 90–120 分鐘',preview:'計畫預覽',pending:'完整連續執行尚未接入。此處可查看每次安排；不會建立訓練記錄。',session:'訓練',first:'第一輪適應',regular:'後續目標',stage:['熱身','體態矯正','輕量啟動','集中力量','有氧','放鬆'],sessions:['背部・厚度','核心・下半身','肩部','核心・穩定','背部・寬度'],set:'組',rep:'次',sec:'秒',min:'分鐘',rest:'休息',each:'每側',hand:'每手',body:'徒手',lowest:'器械最低阻力試做',trial:'試重',optional:'選做',easy:'輕鬆',moderate:'中等強度',hold:'每次維持',hint:'重量依動作品質及恢復調整，不必強制加重。'},
  'zh-Hans':{name:'体态与体能',title:'训练计划',meta:'5 次训练 / 轮 · 4 轮 · 每次 90–120 分钟',preview:'计划预览',pending:'完整连续执行尚未接入。此处可查看每次安排；不会建立训练记录。',session:'训练',first:'第一轮适应',regular:'后续目标',stage:['热身','体态矫正','轻量启动','集中力量','有氧','放松'],sessions:['背部・厚度','核心・下半身','肩部','核心・稳定','背部・宽度'],set:'组',rep:'次',sec:'秒',min:'分钟',rest:'休息',each:'每侧',hand:'每手',body:'徒手',lowest:'器械最低阻力试做',trial:'试重',optional:'选做',easy:'轻松',moderate:'中等强度',hold:'每次保持',hint:'重量依动作质量及恢复调整，不必强制加重。'},
@@ -65,41 +65,68 @@ function axisProgramRenderPreview(host){
  if(!host||axisContinuityRead()||state.active||axisStrengthRead()||axisTimedRead()||axisPreplayRead()||axis832Conflict())return;
  const lang=axisProgramLocale(),c=axisProgramCopy[lang],program=axisProgramModule.POSTURE_CONDITIONING;
  const progress=axisProgramNextSlot(),next=progress.next,guideCopy=axisProgramGuideCopy(),slotKey=next?String(next.slot):'done';
- if(axisProgramLastSlot!==slotKey){axisProgramLastSlot=slotKey;axisProgramEditId=null;axisProgramEdits=Object.create(null);if(next){axisProgramSessionIndex=next.sessionIndex;axisProgramFirstCycle=next.cycle===1}}
- const session=program.sessions[axisProgramSessionIndex];
+ if(axisProgramLastSlot!==slotKey){axisProgramLastSlot=slotKey;axisProgramEditId=null;axisRailReturnId=null;axisProgramEdits=Object.create(null);if(next){axisProgramSessionIndex=next.sessionIndex;axisProgramFirstCycle=next.cycle===1}}
+ const session=program.sessions[axisProgramSessionIndex],rail=axisRailWords();
  const stages=['warmup','posture','activation','strength','cardio','cooldown'];
  const copy=axisProgramRunCopy();
  let plan=null;
  try{plan=axisProgramRecordable(program,axisProgramSessionIndex,axisProgramFirstCycle?1:2,axis831ExactFlowEq,axisProgramModule.initialTarget)}catch{}
  const available=new Set(plan?.steps.map(s=>s.id)||[]);
  const isNext=!!next&&axisProgramSessionIndex===next.sessionIndex&&axisProgramFirstCycle===(next.cycle===1);
- const nextLabel=next?(axisProgramLocale()==='en'?'Cycle '+next.cycle+' / '+program.cycles:'循環 '+next.cycle+' / '+program.cycles)+' · '+c.sessions[next.sessionIndex]:guideCopy.done;
+ const nextLabel=next?axisRailCycle(next.cycle,program.cycles)+' · '+c.sessions[next.sessionIndex]:guideCopy.done;
  const progressLabel=guideCopy.progress+' '+progress.completed+' / '+progress.total;
  const action=next?'<button type="button" class="axisProgramStart '+(isNext?'axisContinuityPrimary':'')+'" data-program-start="'+(isNext?'start':'next')+'">'+esc((isNext?guideCopy.startNext:guideCopy.viewNext)+' · '+nextLabel)+'</button>':'';
 
  const select='<label class="axisProgramField"><span>'+esc(c.session)+'</span><select data-program="session" aria-label="'+esc(c.session)+'">'+program.sessions.map((s,i)=>'<option value="'+i+'"'+(i===axisProgramSessionIndex?' selected':'')+'>'+String(i+1).padStart(2,'0')+' · '+esc(c.sessions[i])+'</option>').join('')+'</select></label>';
  const phase='<label class="axisProgramField"><span>'+esc(c.title)+'</span><select data-program="phase" aria-label="'+esc(c.title)+'"><option value="first"'+(axisProgramFirstCycle?' selected':'')+'>'+esc(c.first)+'</option><option value="regular"'+(!axisProgramFirstCycle?' selected':'')+'>'+esc(c.regular)+'</option></select></label>';
+ const editor=axisProgramEditMarkup(session,next,isNext,c);
+ const inline=isNext&&session.steps.some(step=>step.id===axisProgramEditId);
  const rows=stages.map((stage,index)=>{
   const steps=session.steps.filter(s=>s.stage===stage);
   if(!steps.length)return '';
-  return '<section class="axisProgramStage"><h4>'+esc(c.stage[index])+'</h4>'+steps.map(step=>{
+  return '<section class="axisProgramStage" id="axis-rail-'+stage+'"><div class="axisRailHeading"><h4 tabindex="-1">'+esc(c.stage[index])+'</h4>'+
+   '<button type="button" data-program-back="'+stage+'">'+esc(rail.back)+' <span aria-hidden="true">↑</span></button></div>'+steps.map(step=>{
    const t=axisProgramTargets(step,c,isNext?next.cycle:axisProgramFirstCycle?1:2,isNext);
-   return '<div class="axisProgramRow" data-program-row="'+esc(step.id)+'"><div class="axisProgramRowName">'+esc(axisProgramName(step,lang))+'</div><div class="axisProgramTarget">'+esc(t.main)+'</div>'+'<small>'+esc([t.detail,available.has(step.id)?guideCopy.record:guideCopy.guide].filter(Boolean).join(' · '))+'</small>'+'</div>';
+   const name=axisProgramName(step,lang);
+   const meta=[t.detail,available.has(step.id)?guideCopy.record:guideCopy.guide].filter(Boolean).join(' · ');
+   const changed=isNext&&Object.keys(axisProgramEdits[step.id]||{}).length>0;
+   const editing=inline&&axisProgramEditId===step.id;
+   const content='<span class="axisProgramRowName">'+esc(name)+'</span><span class="axisProgramTarget">'+esc(t.main)+'</span>'+
+    '<small>'+esc(meta)+'</small><span class="axisRailEditHint">'+esc((changed?rail.changes+' · ':'')+(isNext?editing?axisProgramEditCopy().done:rail.edit:''))+'</span>';
+   const control=isNext?'<button type="button" class="axisRailRow" data-program-adjust="'+esc(step.id)+'" aria-expanded="'+editing+'">'+content+'</button>':
+    '<div class="axisRailRow">'+content+'</div>';
+   return '<div class="axisProgramRow" data-program-row="'+esc(step.id)+'">'+control+(editing?editor:'')+'</div>';
   }).join('')+'</section>';
  }).join('');
- host.insertAdjacentHTML('beforeend','<details class="axisProgramPreview" id="axisProgramPreview"'+(axisProgramExpanded?' open':'')+'><summary><span><small>'+esc(c.title)+'</small><strong>'+esc(c.name)+'</strong><small>'+esc(progressLabel+' · '+nextLabel)+'</small></span></summary><div class="axisProgramBody"><p class="axisProgramNotice">'+esc(guideCopy.notice)+'</p><p>'+esc(c.meta)+'</p><div class="axisProgramProgress" role="progressbar" aria-valuemin="0" aria-valuemax="'+progress.total+'" aria-valuenow="'+progress.completed+'" aria-label="'+esc(guideCopy.progress)+'"><i style="width:'+Math.round(progress.completed/progress.total*100)+'%"></i></div><div class="axisProgramFields">'+select+phase+'</div>'+action+axisProgramEditMarkup(session,next,isNext,c)+'<div class="axisProgramStages">'+rows+'</div><p>'+esc(c.hint)+'</p></div></details>');
+ host.insertAdjacentHTML('beforeend','<details class="axisProgramPreview" id="axisProgramPreview"'+(axisProgramExpanded?' open':'')+'><summary><span><small>'+esc(c.title)+'</small><strong>'+esc(c.name)+'</strong><small>'+esc(progressLabel+' · '+nextLabel)+'</small></span></summary><div class="axisProgramBody"><p class="axisProgramNotice">'+esc(guideCopy.notice)+'</p><p>'+esc(c.meta)+'</p><div class="axisProgramProgress" role="progressbar" aria-valuemin="0" aria-valuemax="'+progress.total+'" aria-valuenow="'+progress.completed+'" aria-label="'+esc(guideCopy.progress)+'"><i style="width:'+Math.round(progress.completed/progress.total*100)+'%"></i></div><div class="axisProgramFields">'+select+phase+'</div>'+action+(inline?'':editor)+'<div class="axisRailPlanTitle">'+esc(rail.plan)+' · '+session.steps.length+' '+esc(rail.count)+(isNext?'':' · '+esc(rail.view))+'</div>'+axisRailStageLinks(session,stages,c)+'<div class="axisProgramStages">'+rows+'</div><p>'+esc(c.hint)+'</p></div></details>');
  const details=host.querySelector('#axisProgramPreview');
  const redraw=(selector)=>{
   axisProgramExpanded=true;details.remove();axisProgramRenderPreview(host);
-  if(selector)host.querySelector(selector)?.focus({preventScroll:true});
+  if(selector)axisRailReveal(host.querySelector(selector));
  };
  details.addEventListener('click',e=>{
-  const b=e.target.closest('[data-program-edit]');
-  if(!b||!isNext)return;
-  const action=b.dataset.programEdit;
-  if(action==='open'){axisProgramEditId=session.steps[0].id;redraw('[data-program-editor-step]')}
+  const control=e.target.closest('button');
+  if(!control||!details.isConnected||!details.contains(control))return;
+  const {programJump:jump,programBack:back,programAdjust:adjust,programEdit:action}=control.dataset;
+  if(jump||back){
+   const stage=jump||back;
+   if(stages.includes(stage))axisRailReveal(details.querySelector(jump?'#axis-rail-'+stage+' h4':'[data-program-jump="'+stage+'"]'));
+   return;
+  }
+  if(!isNext)return;
+  const done=()=>{
+   const returnStep=axisRailReturnId;
+   axisProgramEditId=null;axisRailReturnId=null;
+   redraw(returnStep?'[data-program-adjust="'+returnStep+'"]':'[data-program-edit="open"]');
+  };
+  if(adjust&&session.steps.some(step=>step.id===adjust)){
+   if(axisProgramEditId===adjust){done();return}
+   axisProgramEditId=adjust;axisRailReturnId=adjust;
+   redraw('[data-program-editor-step]');return;
+  }
+  if(action==='open'){axisRailReturnId=null;axisProgramEditId=session.steps[0].id;redraw('[data-program-editor-step]')}
   else if(action==='reset'){axisProgramEdits=Object.create(null);redraw('[data-program-edit="reset"]')}
-  else if(action==='done'){axisProgramEditId=null;redraw('[data-program-edit="open"]')}
+  else if(action==='done')done();
  });
  details.addEventListener('change',e=>{
   if(!isNext)return;
@@ -127,6 +154,7 @@ function axisProgramRenderPreview(host){
   if(row){
    const t=axisProgramTargets(step,c,next.cycle,true);
    row.querySelector('.axisProgramTarget').textContent=t.main;
+   row.querySelector('.axisRailEditHint').textContent=(Object.keys(nextOverride).length?rail.changes+' · ':'')+axisProgramEditCopy().done;
    row.querySelector('small').textContent=[t.detail,available.has(step.id)?guideCopy.record:guideCopy.guide].filter(Boolean).join(' · ');
   }
  });
@@ -147,6 +175,7 @@ function axisProgramRenderPreview(host){
    axisProgramSessionIndex=n;
   }else if(key==='phase'){axisProgramFirstCycle=e.target.value==='first'}else return;
   axisProgramExpanded=true;
+  axisProgramEditId=null;axisRailReturnId=null;
   details.remove();
   axisProgramRenderPreview(host);
   host.querySelector('[data-program="'+key+'"]')?.focus({preventScroll:true});

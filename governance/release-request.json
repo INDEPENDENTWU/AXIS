@@ -1,6 +1,6 @@
 {
   "schema": "axis.release-request.v1",
-  "version": "8.35",
-  "requestId": "axis-835-edgeone-release-maintenance-isolated-20261204",
+  "version": "8.36",
+  "requestId": "axis-836-practice-rail-20261213",
   "target": "edgeone"
 }

@@ -2,7 +2,7 @@
  * Owns only a prospective sequence. All actual sets are written by the existing
  * axis821CommitEncounter. Session finish uses existing completeFinish owner. */
 const AXIS_CONTINUITY_KEY='axis_continuity_run_v1';
-let axisContinuityStarterExpanded=false;
+let axisContinuityStarterExpanded=false,axisRailCategory='all',axisRailQuery='';
 const AXIS_CONTINUITY_REST_DAY='axis_continuity_rest_day_v1';
 function axisContinuityDate(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function axisContinuityIsRestDay(){try{return localStorage.getItem(AXIS_CONTINUITY_REST_DAY)===axisContinuityDate()}catch{return false}}
@@ -38,14 +38,25 @@ function axisContinuityStarterOptions(){
   return (x<0?999:x)-(y<0?999:y)
  });
 }
-function axisContinuityStarterDraw(query=''){
+function axisRailBrowser(show){
+ const w=axisRailWords();
+ const toggle='<button type="button" class="axisContinuityQuiet axisRailBrowse" data-continuity="more" aria-expanded="'+axisContinuityStarterExpanded+'">'+esc(axisContinuityStarterExpanded?w.less:w.browse)+'</button>';
+ const fields=axisContinuityStarterExpanded?
+  '<div class="axisRailFields"><input id="axisContinuitySearch" type="search" value="'+esc(axisRailQuery)+'" placeholder="'+esc(w.query)+'" aria-label="'+esc(w.query)+'" aria-controls="axisContinuityStarterList">'+
+  '<div class="axisRailFilters" role="group" aria-label="'+esc(w.practice)+'">'+['all','strength','cardio'].map(k=>
+   '<button type="button" data-continuity="filter" data-kind="'+k+'" aria-pressed="'+(axisRailCategory===k)+'">'+esc(w[k])+'</button>').join('')+
+   '</div></div>':'';
+ const list='<div id="axisContinuityStarterList" class="axisContinuityStarters"></div>';
+ return show?fields+list+toggle:toggle+(axisContinuityStarterExpanded?fields+list:'');
+}
+function axisContinuityStarterDraw(){
  const out=$('#axisContinuityStarterList');if(!out)return;
- const q=query.trim().toLocaleLowerCase(),all=axisContinuityStarterOptions();
- const shown=(axisContinuityStarterExpanded?all:all.slice(0,3)).filter(x=>
-  !q||x.name.toLocaleLowerCase().includes(q)||(x.muscles||[]).some(v=>v.includes(q)));
- out.innerHTML=shown.map(x=>'<button type="button" class="axisContinuityStarter" data-continuity="starter" data-object-id="'+esc(x.id)+'">'+
-  '<span><b>'+esc(x.name)+'</b><small>'+(x.type==='cardio'?'計時 / 有氧':'力量訓練')+'</small></span><i>開始</i></button>').join('')||
-  '<p>沒有找到符合的動作，可以調整搜尋條件。</p>';
+ const w=axisRailWords(),all=axisContinuityStarterOptions();
+ const shown=axisContinuityStarterExpanded?all.filter(x=>axisRailMatches(x,axisRailCategory,axisRailQuery)):all.slice(0,3);
+ out.innerHTML=shown.map((x,i)=>'<button type="button" class="axisContinuityStarter" data-continuity="starter" data-object-id="'+esc(x.id)+'">'+
+  '<span aria-hidden="true" class="axisRailNumber">'+String(i+1).padStart(2,'0')+'</span><span><b>'+esc(x.name)+'</b><small>'+esc(x.type==='cardio'?w.cardio:w.strength)+'</small></span><i>'+esc(w.go)+'</i></button>').join('')||
+  '<p role="status">'+esc(w.empty)+'</p><button type="button" data-continuity="clear">'+esc(w.clear)+'</button>';
+ out.scrollTop=0;
 }
 function axisContinuityName(id){return axis831ExactFlowEq(id)?.name||id}
 function axisContinuityConfirmed(p){
@@ -77,7 +88,20 @@ function axisContinuityText(k){
   unavailable:'This exercise is unavailable. Skip or end the sequence.',failed:'Could not start. Your sequence is retained.',
   useShort:'Only the first two performed exercises are used; this is not equivalent to a full workout.'
  };
- return (D.documentElement.lang||'').toLowerCase().startsWith('en')?(en[k]||k):(zh[k]||k);
+ const hans={
+  now:'下一次，已准备好',title:'沿用上次完成的动作',return:'可以从较短的一次重新开始。',
+  full:'再做一次',short:'今天比较忙 · 精简版',rest:'今天休息',restHint:'休息不会形成训练记录，也不需要补回错过的安排。',
+  empty:'从一次真正的练习开始',emptyHint:'选择一个动作，完成后下次可以直接接续。',
+  unrest:'重新选择练习',stop:'结束本次练习',stopAsk:'要结束这次练习吗？未保存的动作不会计入成果，已保存的内容会保留。',ended:'已结束，没有训练记录',
+  pick:'选择动作',continue:'继续目前练习',next:'进入下一项',finish:'完成本次训练',
+  dismissed:'返回今天',skip:'跳过此项',abandon:'结束这套安排',abandonAsk:'结束本次安排？已保存的训练记录不会删除。',
+  doing:'正在练习',between:'已保存，接下来',done:'本次完成',actual:'已确认完成',
+  missed:'略过',noSave:'这次没有已确认的训练成果。',conflict:'请先完成目前正在进行的训练或 Flow。',
+  unavailable:'这个动作已无法使用，可以跳过或结束安排。',failed:'未能启动练习；你的安排仍然保留。',
+  useShort:'仅保留前两个实际做过的动作；不表示与完整训练具有相同效果。'
+ };
+ const lang=axisProgramLocale();
+ return (lang==='en'?en:lang==='zh-Hant'?zh:hans)[k]||k;
 }
 function axisContinuityTodayHost(){
  let el=$('#axisContinuityToday');
@@ -86,7 +110,7 @@ function axisContinuityTodayHost(){
  if(!head)return null;
  el=D.createElement('section');
  el.id='axisContinuityToday';el.className='axisContinuityToday';
- el.setAttribute('aria-label','接續練習');
+ el.setAttribute('aria-label',axisRailWords().practice);
  head.insertAdjacentElement('afterend',el);
  return el;
 }
@@ -100,30 +124,27 @@ function axisContinuityRenderToday(){
  host.hidden=false;D.body.classList.add('axisContinuityEnabled');
  const btn=(kind,title,style='')=>'<button type="button" data-continuity="'+kind+
   '" class="'+style+'">'+title+'</button>';
- const header='<div class="axisContinuityKicker">TODAY <span>·</span> PLAY THIS</div>';
+ const w=axisRailWords();
+ const header='<div class="axisContinuityKicker"><span aria-hidden="true"></span>'+esc(w.today)+' / '+esc(w.practice)+'</div>';
  if(p){
-  const count=axisProgramConfirmedCount(p),done=count+p.skipped.length;
+  const evidence=axisContinuityConfirmed(p),count=axisProgramConfirmedCount(p);
   const next=p.steps[p.index],running=p.stage==='running',between=p.stage==='between';
   const title=p.stage==='done'?axisContinuityText(p.sessionId?'done':'ended'):
    p.stage==='complete'?axisContinuityText('finish'):
    axisProgramRunName(p);
   host.innerHTML=header+'<h2>'+esc(title)+'</h2>'+(p.mode==='program'?'<p class="axisProgramNotice">'+esc(axisProgramSessionMessage(p))+'</p>':'')+
-   '<p class="axisContinuityMeta">'+axisContinuityText(p.stage==='done'?'done':p.stage==='running'?'doing':p.stage==='between'?'between':'actual')+
-   ' · '+count+' / '+p.steps.length+' '+axisContinuityText('actual')+'</p>'+
-   '<div class="axisContinuityProgress"><i style="width:'+(100*done/p.steps.length)+'%"></i></div>'+
+   '<p class="axisContinuityMeta">'+(between?esc(axisRailTransition(p,evidence))+' · ':running?esc(axisRailPhase(p))+' · ':'')+
+   count+' / '+p.steps.length+' '+axisContinuityText('actual')+'</p>'+
+   axisPracticeRail(p,evidence)+
    btn(p.stage==='done'?'dismiss':running?'resume':between?'next':'finish',
     p.stage==='done'?axisContinuityText('dismissed'):running?axisContinuityText('continue'):between?axisContinuityText('next'):axisContinuityText('finish'),
     'axisContinuityPrimary')+
-   (running?btn('skip',axisContinuityText('skip'),'axisContinuityQuiet')+btn('stop',axisContinuityText('stop'),'axisContinuityQuiet'):'');
+   (running?(!axisStrengthRead()&&!axisTimedRead()?btn('skip',axisContinuityText('skip'),'axisContinuityQuiet'):'')+btn('stop',axisContinuityText('stop'),'axisContinuityQuiet'):'');
   return;
  }
  const source=axisContinuitySource();
  if(!source){
-  host.innerHTML=header+'<h2>'+axisContinuityText('empty')+'</h2>'+
-   '<p>'+axisContinuityText('emptyHint')+'</p>'+
-   (axisContinuityStarterExpanded?'<input id="axisContinuitySearch" type="search" placeholder="搜尋運動或器械" aria-label="搜尋運動或器械">':'')+
-   '<div id="axisContinuityStarterList" class="axisContinuityStarters"></div>'+
-   btn('more',axisContinuityStarterExpanded?'收起其他動作':'檢視更多動作','axisContinuityQuiet');
+  host.innerHTML=header+'<h2>'+esc(w.pick)+'</h2><p>'+esc(w.choose)+'</p>'+axisRailBrowser(true);
   axisContinuityStarterDraw();axisProgramRenderPreview(host);return;
  }
  if(axisContinuityIsRestDay()){
@@ -138,9 +159,9 @@ function axisContinuityRenderToday(){
   '<div class="axisContinuityPlan">'+source.objectIds.map((id,i)=>
    '<div class="axisContinuityPlanRow"><span>'+String(i+1).padStart(2,'0')+'</span><b>'+esc(axisContinuityName(id))+'</b></div>').join('')+'</div>'+
   btn('start-full',axisContinuityText('full'),'axisContinuityPrimary')+
-  '<div class="axisContinuityAlternates">'+btn('start-short',axisContinuityText('short'))+
-  btn('rest',axisContinuityText('rest'))+'</div>'+
-  '';
+  '<div class="axisContinuityAlternates">'+(source.objectIds.length>2?btn('start-short',esc(w.short)):'')+
+  btn('rest',axisContinuityText('rest'))+'</div>'+axisRailBrowser(false);
+ if(axisContinuityStarterExpanded)axisContinuityStarterDraw();
  axisProgramRenderPreview(host);
 }
 function axisProgramStartNext(){
@@ -240,22 +261,20 @@ function axisContinuityRenderStage(){
  const evidence=axisContinuityConfirmed(p),count=axisProgramConfirmedCount(p),sets=evidence.reduce((n,f)=>n+f.sets,0);
  const minutes=allEvents().filter(e=>e.playThis?.continuity?.runId===p.id&&e.kind==='cardio')
   .reduce((n,e)=>n+(Number(e.duration)||0),0);
- const next=p.steps[p.index];
+ const w=axisRailWords();
  setText('#axisStrengthKicker','PLAY THIS · '+Math.min(p.index+1,p.steps.length)+' / '+p.steps.length);
  setText('#axisStrengthName',p.stage==='between'?axisProgramRunName(p):
-  axisContinuityText('done'));
- setText('#axisStrengthPhase',p.stage==='between'?axisContinuityText('between'):
-  axisContinuityText('actual')+' · '+count+' '+axisContinuityText('done'));
+  p.stage==='done'?axisContinuityText(p.sessionId?'done':'ended'):w.summary);
+ setText('#axisStrengthPhase',p.stage==='between'?axisRailTransition(p,evidence):'');
  setText('#axisStrengthTimeLabel',axisContinuityText('actual'));
- setText('#axisStrengthClockValue',String(sets));
+ setText('#axisStrengthClockValue',count+' / '+p.steps.length);
  const old=$('#axisStrengthProgress');
  if(old)old.remove();
  const btn=(type,title,cls='')=>'<button type="button" data-continuity="'+type+'" class="'+cls+'">'+title+'</button>';
- let inner=(p.mode==='program'?'<p class="axisProgramNotice">'+esc(axisProgramSessionMessage(p))+'</p>':'')+'<div class="axisContinuityStageFacts">'+
-  '<strong>'+count+' / '+p.steps.length+'</strong><span>'+axisContinuityText('actual')+'</span>'+
-  '<small>'+sets+' 組'+(minutes?' · '+Math.round(minutes*10)/10+' 分鐘':'')+' · '+p.skipped.length+' '+axisContinuityText('missed')+'</small></div>';
+ const summary=[sets?sets+' '+w.sets:'',minutes?Math.round(minutes*10)/10+' '+w.min:'',p.skipped.length?p.skipped.length+' '+axisContinuityText('missed'):''].filter(Boolean).join(' · ');
+ let inner=(p.mode==='program'?'<p class="axisProgramNotice">'+esc(axisProgramSessionMessage(p))+'</p>':'')+
+  (summary?'<p class="axisContinuityTransition">'+esc(summary)+'</p>':'')+axisPracticeRail(p,evidence);
  if(p.stage==='between')inner+=
-  '<p class="axisContinuityTransition">'+axisContinuityText('between')+'</p>'+
   btn('next',axisContinuityText('next'),'axisStrengthPrimary')+
   btn('stop',axisContinuityText('stop'),'axisStrengthQuiet');
  else if(p.stage==='complete')inner+=
@@ -272,12 +291,14 @@ function axisContinuityDecorateStrength(p){
  if(!run||run.stage!=='running'||run.steps[run.index]!==p.objectId)return;
  setText('#axisStrengthKicker','PLAY THIS · '+(run.index+1)+' / '+run.steps.length);
  if(run.mode==='program')axisProgramDecorateRun(run);
+  axisRailAttach(run);
 }
 function axisContinuityDecorateTimed(p){
  const run=axisContinuityRead();
  if(run?.stage==='running'&&run.steps[run.index]===p.objectId){
   setText('#axisStrengthKicker','PLAY THIS · '+(run.index+1)+' / '+run.steps.length);
   if(run.mode==='program')axisProgramDecorateRun(run);
+  axisRailAttach(run);
  }
 }
 function axisContinuityOfferStop(draft){
@@ -375,7 +396,21 @@ function axisContinuityFinish(){
 function axisContinuityAction(action,button){
  const p=axisContinuityRead();
  if(action==='starter'){axisContinuityBeginFresh(button?.dataset.objectId);return}
- if(action==='more'){axisContinuityStarterExpanded=!axisContinuityStarterExpanded;axisContinuityRenderToday();return}
+ if(action==='more'){
+  axisContinuityStarterExpanded=!axisContinuityStarterExpanded;
+  axisRailQuery='';axisRailCategory='all';axisContinuityRenderToday();
+  const target=axisContinuityStarterExpanded?$('#axisContinuitySearch'):$('#axisContinuityToday [data-continuity="more"]');
+  target?.focus();return;
+ }
+ if(action==='filter'||action==='clear'){
+  if(!axisContinuityStarterExpanded||!button?.isConnected)return;
+  const kind=action==='clear'?'all':button.dataset.kind;
+  if(!['all','strength','cardio'].includes(kind))return;
+  axisRailCategory=kind;
+  if(action==='clear'){axisRailQuery='';const box=$('#axisContinuitySearch');if(box){box.value='';box.focus()}}
+  for(const b of D.querySelectorAll('#axisContinuityToday [data-continuity="filter"]'))b.setAttribute('aria-pressed',String(b.dataset.kind===kind));
+  axisContinuityStarterDraw();return;
+ }
  if(action==='start-full'||action==='start-short'){axisContinuityBegin(action==='start-short'?'short':'full');return}
  if(action==='rest'){try{localStorage.setItem(AXIS_CONTINUITY_REST_DAY,axisContinuityDate())}catch{}axisContinuityRenderToday();return}
  if(action==='unrest'){try{localStorage.removeItem(AXIS_CONTINUITY_REST_DAY)}catch{}axisContinuityRenderToday();return}
@@ -420,7 +455,7 @@ D.addEventListener('click',function axisContinuityClicks(event){
  axisContinuityAction(button.dataset.continuity,button);
 },true);
 D.addEventListener('input',e=>{
- if(e.target?.id==='axisContinuitySearch')axisContinuityStarterDraw(e.target.value);
+ if(e.target?.id==='axisContinuitySearch'){axisRailQuery=e.target.value;axisContinuityStarterDraw()}
 },true);
 window.addEventListener('storage',e=>{
  if(e.key===AXIS_CONTINUITY_KEY)axisContinuityRenderToday();

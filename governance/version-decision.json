@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "authority": "governance-audit-only",
-  "sequence": 37,
-  "base_release": "8.35",
-  "release": "8.35",
-  "decision": "confirm",
-  "change_class": "infrastructure",
-  "summary": "Separate cancellable branch-maintenance workflow from 33 exact-main product quality gates; preserve fail-closed checks for every required gate; make Universal Practice Object gate available for manual release of any main commit. No runtime version change."
+  "sequence": 38,
+  "base_release": "8.31",
+  "release": "8.36",
+  "decision": "bump",
+  "change_class": "product-runtime",
+  "summary": "Practice Rail reworks Today, inline target editing and confirmed vs skipped movement feedback. Product source: merged 8.35; governed predecessor: last independently sealed 8.31. Existing fact, timer, recorder and storage owners retained."
 }
