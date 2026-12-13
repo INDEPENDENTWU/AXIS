@@ -1,0 +1,40 @@
+name: AXIS 8.36 independent public readback
+on:
+  push:
+    branches: [dot/axis-836-public-proof-e5fe001]
+permissions:
+  contents: read
+jobs:
+  confirm-live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e5fe0010a0d10d4043930e2ea4e991884f2b32e2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.18.0'
+      - name: Build exact merged AXIS release independently
+        env:
+          GITHUB_SHA: e5fe0010a0d10d4043930e2ea4e991884f2b32e2
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 'e5fe0010a0d10d4043930e2ea4e991884f2b32e2'
+          GITHUB_SHA='e5fe0010a0d10d4043930e2ea4e991884f2b32e2' node build-release.mjs
+      - name: Anonymous official-domain readback only
+        env:
+          AXIS_EDGEONE_STANDALONE: '1'
+          AXIS_RELEASE_SHA: e5fe0010a0d10d4043930e2ea4e991884f2b32e2
+          EDGEONE_CUSTOM_DOMAIN_URL: https://axis.juele.fun
+        run: |
+          set -euo pipefail
+          node scripts/edgeone-custom-domain-verify.mjs
+          node - <<'NODE'
+          const fs=require('node:fs');
+          const expected='e5fe0010a0d10d4043930e2ea4e991884f2b32e2', local=JSON.parse(fs.readFileSync('axis-build.json','utf8'));
+          const live=JSON.parse(fs.readFileSync('/tmp/edgeone-custom-domain-result.json','utf8'));
+          if(local.version!=='8.36'||local.sourceCommit!==expected||!live.manifestParity||!live.runtimeMarker||!live.hostnameStable||new URL(live.baseUrl).hostname!=='axis.juele.fun') throw new Error('Exact public readback not confirmed');
+          console.log('ANONYMOUS_OFFICIAL_RUNTIME',local.version,expected,live.baseUrl,'APIs:',Object.keys(live.api||{}).length);
+          NODE
