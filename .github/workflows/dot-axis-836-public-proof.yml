@@ -38,3 +38,48 @@ jobs:
           if(local.version!=='8.36'||local.sourceCommit!==expected||!live.manifestParity||!live.runtimeMarker||!live.hostnameStable||new URL(live.baseUrl).hostname!=='axis.juele.fun') throw new Error('Exact public readback not confirmed');
           console.log('ANONYMOUS_OFFICIAL_RUNTIME',local.version,expected,live.baseUrl,'APIs:',Object.keys(live.api||{}).length);
           NODE
+
+      - name: Record independent public frontend and API evidence even if the full gate failed
+        if: always()
+        env:
+          AXIS_EXPECTED_PUBLIC_SHA: e5fe0010a0d10d4043930e2ea4e991884f2b32e2
+        run: |
+          set -euo pipefail
+          node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          const path='/tmp/edgeone-custom-domain-result.json';
+          if(!fs.existsSync(path))throw Error('No independent anonymous proof');
+          const p=JSON.parse(fs.readFileSync(path,'utf8'));
+          console.log('PUBLIC_READBACK',JSON.stringify({status:p.status,baseUrl:p.baseUrl,manifestParity:p.manifestParity,hostnameStable:p.hostnameStable,runtimeMarker:p.runtimeMarker,verifiedAt:p.verifiedAt,endpointStatus:p.api}));
+          if(p.status!==200||!p.manifestParity||!p.hostnameStable||!p.runtimeMarker)throw Error('Exact frontend proof missing');
+          for (const endpoint of ['/api/ai-status','/api/ai-capabilities','/api/cloud-status','/api/owner-config','/api/analyze','/api/insight','/api/label']) {
+            try {
+              const q=await fetch(new URL(endpoint,p.baseUrl),{signal:AbortSignal.timeout(10000),redirect:'manual',headers:{'Cache-Control':'no-cache'}});
+              const type=q.headers.get('content-type')||'';
+              console.log('ANONYMOUS_API_STATUS',endpoint,q.status,type.includes('json')?'json':'other');
+            } catch {console.log('ANONYMOUS_API_STATUS',endpoint,'unreachable');}
+          }
+          NODE
+          npm install --no-save --no-package-lock playwright-core@1.55.1
+          node --input-type=module - <<'NODE'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {chromium} from 'playwright-core';
+          const executablePath=execFileSync('which',['google-chrome'],{encoding:'utf8'}).trim();
+          const b=await chromium.launch({headless:true,executablePath});
+          try {
+            const target='https://axis.juele.fun/';
+            const c=await b.newContext({viewport:{width:390,height:844},locale:'zh-TW',hasTouch:true});
+            const p=await c.newPage();
+            await p.goto(target,{waitUntil:'domcontentloaded'});
+            await p.waitForFunction(()=>window.__AXIS_RELEASE__==='8.36');
+            assert.equal(new URL(p.url()).origin,new URL(target).origin);
+            const preview=p.locator('#axisProgramPreview');
+            await preview.locator('summary').click();
+            assert.equal(await preview.locator('.axisProgramRow').count(),13);
+            await preview.locator('[data-program-jump=strength]').click();
+            await preview.locator('[data-program-adjust=A-08]').click();
+            assert.equal(await preview.locator('[data-program-editor-step]').inputValue(),'A-08');
+            console.log('ANONYMOUS_PUBLIC_CHROMIUM',process.env.AXIS_EXPECTED_PUBLIC_SHA,'390x844: actual Today, program, stage jump and inline editor');
+          } finally {await b.close();}
+          NODE
