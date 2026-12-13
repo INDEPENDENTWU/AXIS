@@ -167,7 +167,7 @@ function axisTimedHandle(action){
  if(!p||axisTimedSaving)return;
  if(action==='discard'){
   if(!confirm(axisTimedCopy('ask')))return;
-  localStorage.removeItem(AXIS_TIMED_KEY);axisStrengthRender();return;
+  localStorage.removeItem(AXIS_TIMED_KEY);axisStrengthRender();axisRailReturnToToday();return;
  }
  if(action==='save'){axisTimedSave();return}
  try{

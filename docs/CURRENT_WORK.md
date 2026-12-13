@@ -1,5 +1,12 @@
 # AXIS Current Work
 
+## 2026-12-13 · AXIS 8.36 — Practice Rail
+
+AXIS 8.36 — Practice Rail. Review branch `feature/axis-836-practice-rail`, based on merged 8.35 revision `cc85e3afff026c58e5459a9d73a53ba564a8ba07`; governed target branch: `main`.
+The last independently certified runtime remains AXIS 8.31, dddce5401e80087a7ccceb43ec466f1ad7abb505 (#170). Candidate PR #194 only. No new production SHA, publication or certification is claimed.
+
+Today now offers direct exercise search after an earlier workout, and stage navigation and one-tap movement editing in the next-session preview. The existing execution sheet can disclose the route without interrupting its timer. Confirmed, skipped, partial, pending and missing evidence are distinct. Local facts and owner boundaries are unchanged. Run the canonical build, source/authority tests and Chromium/WebKit acceptance, then inspect actual device screenshots before considering release. This branch does not incorporate recording draft #193. PR #194 includes the explicit EdgeOne release request, gated on the exact main build and official-domain verification.
+
 ## 2026-12-04 · Release admission and maintenance isolation
 
 PR #190 merged as `843994023a84a1602f7a674d2bfb1b27ae9bd905`. Run 47354834833 passed selected EdgeOne credential presence, canonical build, local Chromium and WebKit; 33 exact-main quality gates passed. It stopped only because Branch hygiene was cancelled by its shared concurrency group. Remove this maintenance workflow from release admission; keep all 33 actual product gates mandatory. Regression tests cover cancelled/failed maintenance, failed/cancelled/skipped/timed-out real checks, stale SHA and wrong event. Audit all 33 required workflow definitions. Remove main path filters from Universal Practice Object, Deployment Policy and Cross-Platform Foundation; every required gate now runs on every main push, including later manual release. Deployment Policy also triggers on admission and provider preflight changes on PRs, and verifies all 33 workflow definitions exist exactly once and cannot silently filter out a main release. Sequence 37 confirms 8.35 and explicitly retries EdgeOne publication. No provider mutation or physical seal is claimed yet.

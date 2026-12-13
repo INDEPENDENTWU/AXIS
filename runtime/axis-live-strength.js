@@ -228,12 +228,12 @@ function axisStrengthCommit(){
 }
 function axisStrengthHandle(action,button){
  const p=axisStrengthRead();
- if(action==='hide'){$('#axisStrengthSheet')?.classList.remove('show');return}
+ if(action==='hide'){$('#axisStrengthSheet')?.classList.remove('show');axisRailReturnToToday();return}
  if(action==='open'){axisStrengthOpen();return}
  if(!p||axisStrengthSaving)return;
  if(action==='abandon'){
   if(!confirm(axisStrengthLabel('ask')))return;
-  localStorage.removeItem(AXIS_STRENGTH_KEY);axisStrengthRender();return;
+  localStorage.removeItem(AXIS_STRENGTH_KEY);axisStrengthRender();axisRailReturnToToday();return;
  }
  if(action==='save'){axisStrengthCommit();return}
  try{

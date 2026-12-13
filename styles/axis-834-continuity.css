@@ -1,59 +1,61 @@
 /* AXIS Today / Continuity v1. No new global theme owner. */
 #axisContinuityToday[hidden]{display:none!important}
-.axisContinuityToday{margin:0 0 14px;padding:19px 18px 17px;border-radius:20px;
- background:var(--s1);color:var(--text);border:1px solid var(--line2);
- display:flex;flex-direction:column;gap:13px;min-width:0;box-sizing:border-box}
+.axisContinuityToday{margin:0 0 18px;padding:10px 0 16px;min-width:0;
+ border-block-end:1px solid var(--line2);color:var(--text);box-sizing:border-box;
+ display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere;container-type:inline-size}
 .axisContinuityToday h2{font-size:clamp(22px,5.6vw,29px);line-height:1.26;letter-spacing:-.027em;
  margin:0;font-weight:720;overflow-wrap:anywhere;color:var(--text)}
 .axisContinuityToday p{font-size:13px;color:var(--muted);line-height:1.55;margin:0}
-.axisContinuityKicker{font-size:11px;letter-spacing:.09em;color:var(--muted);font-weight:700}
-.axisContinuityKicker span{color:var(--accent)}
+.axisContinuityKicker{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;font-weight:620}
+.axisContinuityKicker span{display:block;width:25px;height:12px;color:var(--text);
+ background:linear-gradient(currentColor,currentColor) 50%/2px 100% no-repeat,
+ linear-gradient(currentColor,currentColor) 50%/100% 2px no-repeat}
 .axisContinuityPlan{border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);
  padding:3px 0}
 .axisContinuityPlanRow{display:grid;grid-template-columns:29px minmax(0,1fr);gap:9px;
- align-items:center;min-height:42px;border-bottom:1px solid var(--line2)}
+ align-items:center;min-height:44px;border-bottom:1px solid var(--line2)}
 .axisContinuityPlanRow:last-child{border-bottom:0}
 .axisContinuityPlanRow span{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
 .axisContinuityPlanRow b{font-size:14px;font-weight:590;overflow-wrap:anywhere}
 .axisContinuityToday button{border-radius:14px;min-height:48px;padding:11px 14px;
- font-size:14px;font-weight:650;line-height:1.25;text-align:center;box-sizing:border-box}
+ font-size:14px;font-weight:650;line-height:1.35;text-align:center;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal}
 .axisContinuityToday button.axisContinuityPrimary{min-height:54px;
  background:var(--text);color:var(--bg);border:1px solid var(--text)}
 .axisContinuityToday button.axisContinuityQuiet{background:transparent;color:var(--muted)}
-.axisContinuityAlternates{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.axisContinuityAlternates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:9px}
 .axisContinuityAlternates button{min-width:0;border:1px solid var(--line2);
  background:var(--s2);color:var(--text)}
 .axisContinuityHint{border-radius:10px;padding:10px;background:var(--s2)}
-.axisContinuityProgress{height:5px;border-radius:999px;background:var(--line);
- overflow:hidden}
-.axisContinuityProgress>i{display:block;height:100%;border-radius:999px;background:var(--accent)}
 .axisContinuityMeta{font-variant-numeric:tabular-nums}
 body.axisContinuityEnabled #idleHome .sessionLead{display:none!important}
 body.axisContinuityEnabled #idleHome .metricPair{margin-top:22px}
 body.axisContinuityRunActive #activeHome{display:none!important}
 body.axisContinuityRunActive #axisStrengthResume{display:none!important}
-.axisContinuityStageFacts{border-block:1px solid var(--line2);
- padding:23px 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.axisContinuityStageFacts strong{font-size:36px;font-weight:680;letter-spacing:-.05em;
- font-variant-numeric:tabular-nums;color:var(--text)}
-.axisContinuityStageFacts span{font-size:14px;font-weight:630;color:var(--text)}
-.axisContinuityStageFacts small{flex-basis:100%;font-size:12px;color:var(--muted)}
 .axisContinuityTransition{font-size:13px;color:var(--muted);line-height:1.5}
 .axisContinuityToday button:focus-visible,[data-continuity]:focus-visible{
  outline:3px solid var(--accent);outline-offset:2px}
-@media(max-width:340px){.axisContinuityToday{padding:15px 13px}
- .axisContinuityAlternates{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.axisContinuityToday *{transition:none!important;animation:none!important}}
 
 /* First-run: one clear decision, no Quick Recorder detour. */
-.axisContinuityStarters{display:grid;gap:8px;max-height:min(48dvh,380px);overflow:auto;overscroll-behavior:contain}
-.axisContinuityToday .axisContinuityStarter{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
- padding:13px 14px;min-height:66px;background:var(--s2);border:1px solid var(--line2);
- border-radius:13px;text-align:left;color:var(--text)}
-.axisContinuityStarter span{display:flex;flex-direction:column;gap:5px;min-width:0}
-.axisContinuityStarter b{font-size:14px;font-weight:630;overflow-wrap:anywhere}
-.axisContinuityStarter small{font-size:11px;color:var(--muted);font-weight:450}
-.axisContinuityStarter i{font-size:12px;color:var(--accent);font-style:normal;font-weight:650;flex-shrink:0}
+.axisContinuityStarters{display:grid;max-height:min(46dvh,390px);overflow:auto;
+ border-block:1px solid var(--line2);scroll-padding-block:8px;min-width:0}
+.axisContinuityToday .axisContinuityStarter{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+ align-items:center;gap:12px;min-width:0;padding:11px 3px;min-height:64px;
+ border:0;border-bottom:1px solid var(--line2);border-radius:0;background:transparent;text-align:start;color:var(--text)}
+.axisContinuityStarter:last-child{border-bottom:0}
+.axisContinuityStarter span{display:grid;gap:3px;min-width:0}
+.axisContinuityStarter .axisRailNumber{font-size:13px;font-variant-numeric:tabular-nums;align-self:center;color:var(--muted)}
+.axisContinuityStarter b{font-size:16px;font-weight:650;overflow-wrap:anywhere}
+.axisContinuityStarter small{font-size:13px;color:var(--muted);font-weight:450}
+.axisContinuityStarter i{display:flex;align-items:center;gap:6px;font-size:13px;font-style:normal;color:var(--text)}
+.axisContinuityStarter i:after{content:'';width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);margin-right:4px}
+.axisRailFields{display:grid;gap:8px}
+.axisRailFilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.axisRailFilters button{padding-inline:3px;background:transparent;border:1px solid transparent;border-radius:9px;color:var(--muted)}
+.axisRailFilters button[aria-pressed=true]{background:var(--s2);border-color:var(--text);color:var(--text)}
+.axisContinuityStarter:focus-visible{outline-offset:-3px!important}
+.axisContinuityStarters [data-continuity=clear]{background:var(--s2);color:var(--text);margin-block:8px}
+.axisContinuityToday .axisRailBrowse{font-weight:540}
 #axisContinuitySearch{box-sizing:border-box;width:100%;min-height:46px;border:1px solid var(--line);
  background:var(--s2);color:var(--text);padding:10px 13px;border-radius:11px;font-size:16px;outline-offset:2px}
 /* Timed mode reuses the strength execution surface. Inputs are distinct but
@@ -88,13 +90,60 @@ body.axisContinuityRunActive #axisStrengthResume{display:none!important}
 .axisProgramField{display:grid;gap:6px;min-width:0;color:var(--muted);font-size:12px}
 .axisProgramField select{width:100%;min-width:0;min-height:46px;border:1px solid var(--line2);background:var(--s2);color:var(--text);border-radius:10px;font:inherit;font-size:16px;padding:8px;box-sizing:border-box}
 .axisProgramStages{display:grid;gap:15px;min-width:0}
-.axisProgramStage h4{margin:0 0 5px;color:var(--muted);font-size:13px;font-weight:650;line-height:1.45}
-.axisProgramRow{border-top:1px solid var(--line2);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:4px 12px;align-items:baseline}
-.axisProgramRowName{font-size:14px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
-.axisProgramTarget{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums;text-align:end;overflow-wrap:anywhere}
-.axisProgramRow small{grid-column:1/-1}
-@media(max-width:340px){.axisProgramFields{grid-template-columns:1fr}.axisProgramRow{grid-template-columns:minmax(0,1fr)}.axisProgramTarget{text-align:start}}
-
+.axisRailHeading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.axisRailHeading h4{margin:0;font-size:17px;font-weight:660;line-height:1.4;color:var(--text)}
+.axisRailHeading button{background:transparent;color:var(--muted);font-size:13px;border:0;padding-inline:4px}
+.axisProgramRow{min-width:0;border-top:1px solid var(--line2)}
+.axisProgramRow .axisRailRow{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);
+ min-width:0;align-items:baseline;gap:4px 12px;padding:13px 0;text-align:start;box-sizing:border-box;
+ color:var(--text);background:transparent;border:0;border-radius:0;font-weight:450;line-height:1.45}
+.axisProgramRowName{font-size:15px;font-weight:640;overflow-wrap:anywhere}
+.axisProgramTarget{font-size:14px;font-variant-numeric:tabular-nums;text-align:end;overflow-wrap:anywhere}
+.axisProgramRow small{grid-column:1/2;font-weight:450}
+.axisRailEditHint{text-align:end;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.axisRailRow[aria-expanded=true]{box-shadow:inset 3px 0 var(--accent);padding-inline:10px;background:var(--s2)}
+.axisRailPlanTitle{font-size:14px;font-weight:580;color:var(--muted)}
+.axisProgramRailNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.axisProgramRailNav button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 4px;align-items:start;
+ padding:10px 8px;background:var(--s2);color:var(--text);border:1px solid var(--line2);border-radius:9px;text-align:start}
+.axisProgramRailNav small{font-variant-numeric:tabular-nums}
+.axisProgramRailNav .axisRailMarks{margin-top:auto}
+@container (min-width:610px){.axisProgramRailNav{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@container (max-width:295px){.axisProgramRailNav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:350px){.axisProgramFields,.axisProgramRow .axisRailRow{grid-template-columns:minmax(0,1fr)}
+ .axisProgramTarget,.axisRailEditHint{text-align:start}}
+@media(max-width:340px){.axisProgramFields,.axisProgramRow .axisRailRow{grid-template-columns:minmax(0,1fr)}
+ .axisProgramTarget,.axisRailEditHint{text-align:start}}
+.axisPracticeRail{min-width:0;color:var(--text);border-block:1px solid var(--line2);overflow-wrap:anywhere}
+.axisPracticeRail summary{display:grid;grid-template-columns:minmax(0,1fr) auto;cursor:pointer;gap:8px 12px;
+ list-style:none;min-height:50px;box-sizing:border-box;align-items:center;padding:12px 3px;
+ font-size:15px;line-height:1.4;font-weight:600;font-variant-numeric:tabular-nums}
+.axisPracticeRail summary::-webkit-details-marker{display:none}
+.axisPracticeRail summary:after{content:'';width:8px;height:8px;border-right:2px solid currentColor;
+ border-bottom:2px solid currentColor;transform:rotate(45deg);margin-inline-end:5px;grid-column:2;grid-row:1}
+.axisPracticeRail[open] summary:after{transform:rotate(225deg)}
+.axisPracticeRail summary:focus-visible,.axisRailHeading h4:focus{outline:3px solid var(--accent);outline-offset:3px}
+.axisRailMarks{display:flex;gap:3px;grid-column:1/-1;height:8px;align-items:center}
+.axisRailMarks i{flex:1;box-sizing:border-box;height:3px;border-radius:2px;background:var(--muted)}
+.axisRailMarks i[data-rail-state=later]{background:var(--line2)}
+.axisRailMarks i[data-rail-state=actual]{height:6px;background:var(--text)}
+.axisRailMarks i:is([data-rail-state=now],[data-rail-state=next]){height:8px;border:2px solid var(--text);background:transparent}
+.axisRailMarks i:is([data-rail-state=absent],[data-rail-state=missed],[data-rail-state=partial]){height:6px;
+ background:repeating-linear-gradient(-55deg,var(--muted) 0 2px,transparent 2px 4px)}
+.axisPracticeRail ol{list-style:none;padding:0;margin:0}
+.axisPracticeRail li{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,auto);
+ gap:10px;padding:11px 2px;border-top:1px solid var(--line2);align-items:baseline;font-size:14px;line-height:1.45}
+.axisPracticeRail li b{font-weight:560}
+.axisPracticeRail li span,.axisPracticeRail li small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.axisPracticeRail li small{text-align:end}
+.axisPracticeRail li[aria-current] b{font-weight:750;text-decoration:underline;text-underline-offset:4px}
+.axisPracticeRail li[data-rail-state=missed] b{text-decoration:line-through}
+.axisContinuityToday :is(button,summary,select,input,h4),.axisPracticeRail summary{
+ scroll-margin-block:20px max(92px,env(safe-area-inset-bottom))}
+@media (hover:hover){.axisContinuityToday :is(.axisRailRow[aria-expanded],.axisContinuityStarter,.axisRailBrowse):hover{background:var(--s2)}}
+@media (prefers-reduced-motion:no-preference){
+ .axisContinuityToday :is(.axisRailRow,.axisContinuityStarter,[data-program-jump],.axisContinuityPrimary){transition:transform .13s ease-out}
+ .axisContinuityToday :is(.axisRailRow,.axisContinuityStarter,[data-program-jump],.axisContinuityPrimary):active{transform:scale(.984)}}
 .axisProgramStart{width:100%;min-height:48px;background:var(--s2);color:var(--text);border:1px solid var(--line2)}
 .axisProgramStart:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .axisProgramRunTarget{color:var(--muted);font-size:13px;line-height:1.55;padding:10px 0;border-bottom:1px solid var(--line2);overflow-wrap:anywhere}

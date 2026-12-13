@@ -1,5 +1,10 @@
 # AXIS Engineering Handoff
 
+AXIS 8.36 — Practice Rail. Review branch `feature/axis-836-practice-rail`, based on merged 8.35 revision `cc85e3afff026c58e5459a9d73a53ba564a8ba07`; governed target branch: `main`.
+The last independently certified runtime remains AXIS 8.31, dddce5401e80087a7ccceb43ec466f1ad7abb505 (#170). Candidate PR #194 only. No new production SHA, publication or certification is claimed.
+
+## Prior candidate — AXIS 8.35
+
 AXIS 8.35 — Training Program candidate (PR #188). Governed target branch: `main`. Last independently certified runtime: AXIS 8.31, dddce5401e80087a7ccceb43ec466f1ad7abb505. Live 8.32 remains unsealed. 8.35 is not published or certified. Exact-head tests, main admission and provider parity required.
 
 governed target branch: `main`.
